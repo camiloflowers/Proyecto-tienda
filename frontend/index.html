@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa Mango - Iniciar sesión</title>
+</head>
+<body>
+
+    <header>
+        <h1>Casa Mango</h1>
+        <p>Sistema de inventario de la tienda</p>
+    </header>
+
+    <main>
+        <section aria-labelledby="titulo-login">
+            <h2 id="titulo-login">Iniciar sesión</h2>
+            <p>Ingresa tus datos para acceder al sistema.</p>
+
+            <<form id="loginForm">>
+                <div>
+                    <label for="usuario">Nombre de usuario:</label>
+                    <input type="text" id="usuario" name="usuario" required>
+                    
+                </div>
+
+                <div>
+                    <label for="contrasena">Contraseña:</label>
+                    <input type="password" id="contrasena" name="contrasena" required>
+                </div>
+
+                <button type="submit">Ingresar</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>Casa Mango - Gestión de inventario</p>
+    </footer>
+<script src="js/login.js"></script>
+</body>
+</html>
