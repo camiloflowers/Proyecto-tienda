@@ -5,39 +5,127 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Casa Mango - Iniciar sesión</title>
+    <link rel="stylesheet" href="css/index.css">
 </head>
+
 <body>
 
-    <header>
-        <h1>Casa Mango</h1>
-        <p>Sistema de inventario de la tienda</p>
-    </header>
+    <!-- Contenedor general de la página -->
+    <div class="page-container">
 
-    <main>
-        <section aria-labelledby="titulo-login">
-            <h2 id="titulo-login">Iniciar sesión</h2>
-            <p>Ingresa tus datos para acceder al sistema.</p>
+        <!-- Encabezado superior -->
+        <header class="login-header">
 
-            <<form id="loginForm">>
-                <div>
-                    <label for="usuario">Nombre de usuario:</label>
-                    <input type="text" id="usuario" name="usuario" required>
-                    
+            <div class="brand-container">
+
+                <div class="logo-container">
+                    <!-- Espacio para el logo -->
                 </div>
 
-                <div>
-                    <label for="contrasena">Contraseña:</label>
-                    <input type="password" id="contrasena" name="contrasena" required>
+                <div class="brand-info">
+                    <h1>Casa Mango</h1>
+                    <p>GESTIÓN DE INVENTARIO</p>
                 </div>
 
-                <button type="submit">Ingresar</button>
-            </form>
-        </section>
-    </main>
+            </div>
 
-    <footer>
-        <p>Casa Mango - Gestión de inventario</p>
-    </footer>
-<script src="js/login.js"></script>
+        </header>
+
+        <!-- Contenido principal -->
+        <main class="login-main">
+
+            <!-- Tarjeta de inicio de sesión -->
+            <section class="login-card" aria-labelledby="titulo-login">
+
+                <!-- Título y descripción -->
+                <div class="login-title">
+                    <h2 id="titulo-login">Bienvenido a Casa Mango</h2>
+                    <p>Ingresa tus credenciales para acceder al sistema de inventario</p>
+                </div>
+
+                <!-- Formulario -->
+                <div class="login-form-container">
+
+                    <form id="loginForm">
+
+                        <!-- Campo de usuario -->
+                        <div class="input-container">
+
+                            <label for="usuario">Nombre de usuario</label>
+
+                            <input 
+                                type="text" 
+                                id="usuario" 
+                                name="usuario" 
+                                placeholder="Ingresa tu nombre de usuario"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- Campo de contraseña -->
+                        <div class="input-container">
+
+                            <label for="contrasena">Contraseña</label>
+
+                            <div class="password-container">
+
+                                <input 
+                                    type="password" 
+                                    id="contrasena" 
+                                    name="contrasena" 
+                                    placeholder="Ingresa tu contraseña"
+                                    required
+                                >
+
+                                <button type="button" class="show-password">
+                                    <!-- Espacio para icono de ojo -->
+                                    Mostrar
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Botón de ingreso -->
+                        <div class="button-container">
+
+                            <button type="submit">
+                                Iniciar sesión
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <!-- Ayuda para recuperar credenciales -->
+                <div class="login-help">
+
+                    <p>
+                        ¿Olvidaste tus credenciales? 
+                        Contacta al administrador de la tienda
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Pie de página -->
+        <footer class="login-footer">
+
+            <div class="footer-content">
+                <p>Casa Mango © 2026</p>
+            </div>
+
+        </footer>
+
+    </div>
+
+    <script src="js/login.js"></script>
+
 </body>
 </html>

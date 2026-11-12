@@ -1,0 +1,281 @@
+/* Prueba de conexión CSS con index.html */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap');
+
+/* =====================================
+   CONFIGURACIÓN GENERAL
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', Arial, sans-serif;
+    color: #25332e;
+    background-color: #f4f7f5;
+}
+
+
+/* =====================================
+   CONTENEDOR GENERAL
+===================================== */
+
+.page-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =====================================
+   ENCABEZADO
+===================================== */
+
+.login-header {
+    width: 100%;
+    min-height: 67px;
+    background-color: #104735;
+    padding: 0 23px;
+    display: flex;
+    align-items: center;
+}
+
+.brand-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-container {
+    width: 30px;
+    height: 30px;
+    background-color: white;
+    border-radius: 7px;
+    flex-shrink: 0;
+}
+
+.brand-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.brand-info h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+}
+
+.brand-info p {
+    margin: 0;
+    font-size: 8px;
+    letter-spacing: 0.4px;
+    color: #c5d5ce;
+}
+
+
+/* =====================================
+   CONTENIDO PRINCIPAL
+===================================== */
+
+.login-main {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 20px;
+}
+
+
+/* =====================================
+   TARJETA DE LOGIN
+===================================== */
+
+.login-card {
+    width: 100%;
+    max-width: 460px;
+    background-color: #ffffff;
+    padding: 32px;
+    border: 1px solid #e0e7e3;
+    border-radius: 10px;
+}
+
+/* =====================================
+   TITULO Y DESCRIPCIÓN
+===================================== */
+
+.login-title {
+    margin-bottom: 30px;
+}
+
+.login-title h2 {
+    margin: 0 0 11px;
+    font-size: 23px;
+    font-weight: 650;
+    color: #25332e;
+}
+
+.login-title p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #788680;
+}
+
+
+/* =====================================
+   FORMULARIO
+===================================== */
+
+.login-form-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.input-container label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #25332e;
+}
+
+.input-container input {
+    width: 100%;
+    height: 37px;
+    padding: 0 10px;
+    border: 1px solid #dfe6e2;
+    border-radius: 5px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    color: #25332e;
+}
+
+.input-container input::placeholder {
+    color: #8b9992;
+}
+
+
+/* =====================================
+   CAMPO DE CONTRASEÑA
+===================================== */
+
+.password-container {
+    display: flex;
+    align-items: center;
+    border: 1px solid #dfe6e2;
+    border-radius: 5px;
+    height: 37px;
+    padding-right: 10px;
+}
+
+.password-container input {
+    border: none;
+    height: 100%;
+    flex: 1;
+    min-width: 0;
+}
+
+.show-password {
+    border: none;
+    background: none;
+    color: #788680;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+
+/* =====================================
+   BOTÓN DE INGRESO
+===================================== */
+
+.button-container button {
+    width: 100%;
+    height: 34px;
+    border: none;
+    border-radius: 5px;
+    background-color: #176044;
+    color: white;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button-container button:hover {
+    background-color: #104735;
+}
+
+
+/* =====================================
+   AYUDA DEL LOGIN
+===================================== */
+
+.login-help {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e0e7e3;
+    text-align: center;
+}
+
+.login-help p {
+    margin: 0;
+    font-size: 10px;
+    color: #788680;
+}
+
+
+/* =====================================
+   PIE DE PÁGINA
+===================================== */
+
+.login-footer {
+    width: 100%;
+    min-height: 31px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 29px 15px;
+}
+
+.footer-content p {
+    margin: 0;
+    font-size: 9px;
+    color: #788680;
+}
+
+
+/* =====================================
+   ADAPTACIÓN A CELULARES
+===================================== */
+
+@media (max-width: 480px) {
+
+    .login-card {
+        padding: 22px;
+    }
+
+    .login-title h2 {
+        font-size: 20px;
+    }
+
+    .login-header {
+        padding: 0 16px;
+    }
+
+    .login-footer {
+        padding-right: 16px;
+    }
+
+}
