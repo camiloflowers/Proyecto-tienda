@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#104735">
+    <title>Casa Mango - Productos</title>
+    <link rel="stylesheet" href="CSS/dashboard.css">
+    <link rel="stylesheet" href="CSS/productos.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo-container" aria-hidden="true"></div>
+                <div class="brand-info">
+                    <h1>Casa Mango</h1>
+                    <p>GESTIÓN DE INVENTARIO</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-navigation" aria-label="Navegación principal">
+                <ul>
+                    <li>
+                        <a href="dashboard.html">
+                            <span class="menu-icon" aria-hidden="true">▦</span>
+                            <span>Panel principal</span>
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a href="productos.html" aria-current="page">
+                            <span class="menu-icon" aria-hidden="true">⬡</span>
+                            <span>Productos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="entrada.html">
+                            <span class="menu-icon" aria-hidden="true">↓</span>
+                            <span>Entradas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="salida.html">
+                            <span class="menu-icon" aria-hidden="true">↑</span>
+                            <span>Salidas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#stock-alerts" id="low-stock-shortcut">
+                            <span class="menu-icon" aria-hidden="true">⚠</span>
+                            <span>Alertas de stock</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <span class="menu-icon" aria-hidden="true">▥</span>
+                            <span>Reportes</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Tienda principal</p>
+                <span>Control interno · v1.0</span>
+            </div>
+        </aside>
+
+        <div class="dashboard-content">
+            <header class="topbar">
+                <div class="topbar-title">
+                    <h2>Productos</h2>
+                </div>
+                <div class="topbar-user">
+                    <div class="user-info">
+                        <p>Casa Mango</p>
+                        <span>Gestión de inventario</span>
+                    </div>
+                    <div class="logout-container">
+                        <a href="../index.html">Cerrar sesión</a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-content products-main">
+                <section class="dashboard-heading">
+                    <div class="heading-info">
+                        <h1>Catálogo de productos</h1>
+                        <p>Consulta existencias, precios y estado de tu inventario.</p>
+                    </div>
+                    <div class="products-total" aria-live="polite">
+                        <span id="products-count">—</span>
+                        <span id="products-count-label">productos</span>
+                    </div>
+                </section>
+
+                <section class="products-filter-panel" aria-label="Filtros de productos">
+                    <form id="products-filter-form" class="products-filters">
+                        <div class="filter-field search-field">
+                            <label for="product-search">Buscar producto</label>
+                            <input id="product-search" name="nombre" type="search"
+                                   placeholder="Escribe el nombre del producto" autocomplete="off">
+                        </div>
+
+                        <div class="filter-field category-field">
+                            <label for="category-filter">Categoría</label>
+                            <select id="category-filter" name="categoriaId">
+                                <option value="">Todas las categorías</option>
+                            </select>
+                        </div>
+
+                        <label class="low-stock-filter" for="low-stock-filter">
+                            <input id="low-stock-filter" type="checkbox">
+                            <span>Solo stock bajo</span>
+                        </label>
+
+                        <div class="filter-actions">
+                            <button class="filter-button" type="submit">Buscar</button>
+                            <button class="clear-filter-button" id="clear-filters" type="button">Limpiar</button>
+                        </div>
+                    </form>
+                    <p class="filter-hint" id="filter-hint">Puedes buscar por nombre, filtrar por categoría o ver solo el stock bajo.</p>
+                </section>
+
+                <section class="movements-section products-section" aria-labelledby="products-table-title">
+                    <div class="movements-header">
+                        <div class="movements-title">
+                            <h3 id="products-table-title">Inventario</h3>
+                            <p id="products-description">Productos registrados en la base de datos</p>
+                        </div>
+                        <button class="refresh-button" id="refresh-products" type="button" aria-label="Actualizar productos">
+                            Actualizar
+                        </button>
+                    </div>
+
+                    <div id="products-message" class="products-message" role="status" aria-live="polite">
+                        Cargando productos…
+                    </div>
+
+                    <div class="movements-table-container products-table-container">
+                        <table class="movements-table products-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Producto</th>
+                                    <th scope="col">Categoría</th>
+                                    <th scope="col">Precio</th>
+                                    <th scope="col">Stock</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Vencimiento</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-list"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="activity-section stock-alerts-section" id="stock-alerts" aria-labelledby="stock-alerts-title">
+                    <div class="activity-heading">
+                        <h3 id="stock-alerts-title">Productos por reponer</h3>
+                    </div>
+                    <p class="stock-alerts-description">Productos cuyo stock actual es igual o menor al mínimo establecido.</p>
+                    <div id="stock-alerts-list" class="stock-alerts-list">
+                        <p>Cargando alertas…</p>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="dashboard-footer">
+                <div class="footer-information">
+                    <p>Datos del inventario · Uso exclusivo de personal autorizado</p>
+                </div>
+                <div class="footer-copyright">
+                    <p>Casa Mango © 2026</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="JS/productos.js" defer></script>
+</body>
+
+</html>

@@ -321,7 +321,7 @@ declare
 	v_agotado integer;
 begin
 	select pkcods into v_disponible from tmstatus where dstatus = 'DISPONIBLE';
-	select pkcods into v_disponible from tmstatus where dstatus = 'AGOTADO';
+	select pkcods into v_agotado from tmstatus where dstatus = 'AGOTADO';
 
 	if new.fkcods in (v_disponible, v_agotado) then
 		if new.stock = 0 then
@@ -374,6 +374,8 @@ execute function fentrada_stock();
 
 create or replace function fsalida_stock()
 returns trigger as $$
+declare
+	v_stock integer;
 begin
 	if new.cantidad <= 0 then
 		raise exception 'La cantidad de salida debe ser mayor a cero';
