@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Casa Mango - Alertas de stock</title>
+
+    <link rel="stylesheet" href="CSS/dashboard.css">
+    <link rel="stylesheet" href="CSS/alertas.css">
+</head>
+
+<body>
+
+    <!-- CONTENEDOR GENERAL -->
+    <div class="dashboard-container">
+
+        <!-- BARRA LATERAL -->
+        <aside class="sidebar">
+
+            <!-- LOGO Y NOMBRE -->
+            <div class="sidebar-brand">
+
+                <div class="logo-container">
+                    <!-- Espacio para el logo -->
+                </div>
+
+                <div class="brand-info">
+                    <h1>Casa Mango</h1>
+                    <p>GESTIÓN DE INVENTARIO</p>
+                </div>
+
+            </div>
+
+
+            <!-- MENÚ DE NAVEGACIÓN -->
+            <nav class="sidebar-navigation">
+
+                <ul>
+
+                    <li>
+                        <a href="dashboard.html">
+                            <span class="menu-icon">▦</span>
+                            <span>Panel principal</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="productos.html">
+                            <span class="menu-icon">⬡</span>
+                            <span>Productos</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="entrada.html">
+                            <span class="menu-icon">↓</span>
+                            <span>Entradas</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="salida.html">
+                            <span class="menu-icon">↑</span>
+                            <span>Salidas</span>
+                        </a>
+                    </li>
+
+
+                    <li>
+                        <a href="movimientos.html">
+                            <span class="menu-icon">↔</span>
+                            <span>Movimientos</span>
+                        </a>
+                     </li>
+
+
+                    <li class="active">
+                        <a href="alertas.html">
+                            <span class="menu-icon">⚠</span>
+                            <span>Alertas de stock</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="reportes.html">
+                            <span class="menu-icon">▥</span>
+                            <span>Reportes</span>
+                        </a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+
+            <!-- INFORMACIÓN INFERIOR -->
+            <div class="sidebar-footer">
+
+                <p>Tienda principal</p>
+                <span>Control interno · v1.0</span>
+
+            </div>
+
+        </aside>
+
+
+        <!-- CONTENIDO GENERAL -->
+        <div class="dashboard-content">
+
+
+            <!-- BARRA SUPERIOR -->
+            <header class="topbar">
+
+                <div class="topbar-title">
+                    <h2>Alertas de stock</h2>
+                </div>
+
+                <div class="topbar-user">
+
+                    <div class="notification-container">
+
+                        <button type="button" class="notification-button">
+                            ♧
+                        </button>
+
+                    </div>
+
+                    <div class="user-info">
+                        <p id="user-name"></p>
+                        <span id="user-role"></span>
+                    </div>
+
+                    <div class="logout-container">
+                        <a href="../index.html">Cerrar sesión</a>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- CONTENIDO PRINCIPAL -->
+            <main class="main-content">
+
+
+                <!-- ENCABEZADO DE ALERTAS -->
+                <section class="alerts-heading">
+
+                    <div class="heading-info">
+
+                        <h1>Alertas de stock</h1>
+
+                        <p>
+                            Detecta faltantes y anticipa la reposición de mercancía.
+                        </p>
+
+                    </div>
+
+                    <div class="heading-action">
+
+                        <button type="button" class="export-alerts-button"
+                            id="export-alerts">
+
+                            <span>⇩</span>
+                            Exportar alertas
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- NOTIFICACIÓN GENERAL -->
+                <section class="alerts-notification"
+                    id="alerts-notification" hidden>
+
+                    <div class="alerts-notification-icon">
+                        ⚠
+                    </div>
+
+                    <div class="alerts-notification-message">
+
+                        <h3 id="alerts-notification-title"></h3>
+
+                        <p id="alerts-notification-description"></p>
+
+                    </div>
+
+                    <button type="button"
+                        class="alerts-notification-close"
+                        id="alerts-notification-close">
+
+                        ×
+
+                    </button>
+
+                </section>
+
+
+                <!-- TARJETAS ESTADÍSTICAS -->
+                <section class="alerts-statistics">
+
+
+                    <!-- PRODUCTOS AGOTADOS -->
+                    <div class="stat-card">
+
+                        <p>Productos agotados</p>
+
+                        <h2 id="out-of-stock-count">—</h2>
+
+                        <span class="danger-text">
+                            Prioridad alta · Sin existencias
+                        </span>
+
+                    </div>
+
+
+                    <!-- PRODUCTOS CON STOCK BAJO -->
+                    <div class="stat-card">
+
+                        <p>Productos con stock bajo</p>
+
+                        <h2 id="low-stock-count">—</h2>
+
+                        <span class="warning-text">
+                            Prioridad media · Reposición sugerida
+                        </span>
+
+                    </div>
+
+
+                    <!-- PRODUCTOS SIN ALERTAS -->
+                    <div class="stat-card">
+
+                        <p>Productos sin alertas</p>
+
+                        <h2 id="normal-stock-count">—</h2>
+
+                        <span class="success-text">
+                            Existencias por encima del mínimo
+                        </span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- PANEL DE ALERTAS -->
+                <section class="alerts-panel">
+
+
+                    <!-- PESTAÑAS -->
+                    <div class="alerts-tabs">
+
+                        <button type="button"
+                            class="alert-tab active"
+                            data-tab="all">
+
+                            Todas las alertas
+                            <span id="all-alerts-tab-count">(0)</span>
+
+                        </button>
+
+                        <button type="button"
+                            class="alert-tab"
+                            data-tab="out">
+
+                            Agotados
+                            <span id="out-alerts-tab-count">(0)</span>
+
+                        </button>
+
+                        <button type="button"
+                            class="alert-tab"
+                            data-tab="low">
+
+                            Stock bajo
+                            <span id="low-alerts-tab-count">(0)</span>
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- FILTROS -->
+                    <div class="alerts-filters">
+
+
+                        <!-- BUSCADOR -->
+                        <div class="alerts-search">
+
+                            <span class="search-icon">⌕</span>
+
+                            <input
+                                type="text"
+                                id="alerts-search"
+                                placeholder="Buscar producto o código..."
+                            >
+
+                        </div>
+
+
+                        <!-- FILTRO POR CATEGORÍA -->
+                        <div class="alerts-filter-select">
+
+                            <select id="category-filter">
+
+                                <option value="all">
+                                    Todas las categorías
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- ORDENAMIENTO -->
+                        <div class="alerts-filter-select">
+
+                            <select id="priority-filter">
+
+                                <option value="high-to-low">
+                                    Prioridad: mayor a menor
+                                </option>
+
+                                <option value="low-to-high">
+                                    Prioridad: menor a mayor
+                                </option>
+
+                                <option value="name">
+                                    Orden alfabético
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- TABLA DE ALERTAS -->
+                    <div class="alerts-table-container">
+
+                        <table class="alerts-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Producto / Código</th>
+
+                                    <th>Categoría</th>
+
+                                    <th>Actual</th>
+
+                                    <th>Mínimo</th>
+
+                                    <th>Faltante</th>
+
+                                    <th>Estado</th>
+
+                                    <th>Acción</th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="alerts-list">
+
+                                <!-- Las alertas se cargarán dinámicamente -->
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <!-- PAGINACIÓN -->
+                    <div class="alerts-pagination"
+                        id="alerts-pagination">
+
+                    </div>
+
+
+                </section>
+
+
+                <!-- INFORMACIÓN SOBRE LAS ALERTAS -->
+                <section class="alerts-information">
+
+                    <div class="information-icon">
+                        ⓘ
+                    </div>
+
+                    <div class="information-content">
+
+                        <h4>¿Cómo se calculan las alertas?</h4>
+
+                        <p>
+
+                            Agotado: stock igual a 0.
+                            Stock bajo: existencias menores al mínimo.
+                            El faltante indica las unidades necesarias para
+                            alcanzar ese mínimo; puedes ajustar unidades desde
+                            cada producto.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+            </main>
+
+
+            <!-- PIE DE PÁGINA -->
+            <footer class="dashboard-footer">
+
+                <div class="footer-information">
+
+                    <p>
+                        Datos del inventario · Uso exclusivo de personal autorizado
+                    </p>
+
+                </div>
+
+                <div class="footer-copyright">
+
+                    <p>Casa Mango © 2026</p>
+
+                </div>
+
+            </footer>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="JS/alertas.js"></script>
+
+</body>
+
+</html>

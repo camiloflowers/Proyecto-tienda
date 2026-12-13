@@ -1,0 +1,539 @@
+
+/* =========================================
+   CASA MANGO - REPORTES
+   ========================================= */
+
+
+/* ENCABEZADO */
+
+.reports-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.reports-heading .heading-info h1 {
+    margin-bottom: 5px;
+    color: #26332f;
+    font-size: 25px;
+}
+
+.reports-heading .heading-info p {
+    color: #84918b;
+    font-size: 12px;
+}
+
+.reports-export-actions {
+    display: flex;
+    gap: 9px;
+}
+
+.export-button,
+.export-detail-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 13px;
+    background: #ffffff;
+    border: 1px solid #e1e8e4;
+    border-radius: 7px;
+    color: #526159;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.export-button:hover,
+.export-detail-button:hover {
+    background: #f2f6f3;
+    border-color: #cbd9d1;
+}
+
+
+/* =========================================
+   CONFIGURACIÓN DEL REPORTE
+   ========================================= */
+
+.report-configuration {
+    padding: 16px;
+    margin-bottom: 15px;
+    background: #ffffff;
+    border: 1px solid #e7ece9;
+    border-radius: 9px;
+}
+
+.configuration-heading {
+    margin-bottom: 13px;
+}
+
+.configuration-heading h3 {
+    margin-bottom: 4px;
+    color: #34433b;
+    font-size: 13px;
+}
+
+.configuration-heading p {
+    color: #84918b;
+    font-size: 10px;
+}
+
+.report-form {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr 1fr auto;
+    align-items: end;
+    gap: 10px;
+}
+
+.report-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.report-field label {
+    color: #45534c;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.report-field input,
+.report-field select {
+    width: 100%;
+    height: 37px;
+    padding: 0 9px;
+    border: 1px solid #e1e8e4;
+    border-radius: 6px;
+    outline: none;
+    background: #ffffff;
+    color: #526159;
+    font-size: 10px;
+}
+
+.report-field input:focus,
+.report-field select:focus {
+    border-color: #368466;
+    box-shadow: 0 0 0 3px rgba(54, 132, 102, 0.09);
+}
+
+.generate-report-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 37px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 6px;
+    background: #176344;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.generate-report-button:hover {
+    background: #104c34;
+}
+
+
+/* =========================================
+   ESTADO DEL REPORTE
+   ========================================= */
+
+.report-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 13px 0;
+}
+
+.report-status-message {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #638674;
+    font-size: 10px;
+}
+
+.status-icon {
+    font-size: 13px;
+}
+
+.report-cutoff {
+    color: #84918b;
+    font-size: 10px;
+    text-align: right;
+}
+
+
+/* =========================================
+   TARJETAS ESTADÍSTICAS
+   ========================================= */
+
+.reports-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.report-stat-card {
+    min-width: 0;
+    min-height: 90px;
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #e7ece9;
+    border-radius: 9px;
+}
+
+.report-stat-card p {
+    margin-bottom: 9px;
+    color: #84918b;
+    font-size: 10px;
+}
+
+.report-stat-card h2 {
+    margin-bottom: 5px;
+    color: #26332f;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.report-stat-card span {
+    color: #638674;
+    font-size: 9px;
+}
+
+
+/* =========================================
+   SECCIONES DE TABLAS
+   ========================================= */
+
+.report-table-section {
+    margin-bottom: 15px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e7ece9;
+    border-radius: 9px;
+}
+
+.report-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 15px;
+    border-bottom: 1px solid #e7ece9;
+}
+
+.report-table-heading h3 {
+    margin-bottom: 5px;
+    color: #34433b;
+    font-size: 12px;
+}
+
+.report-table-heading p {
+    color: #84918b;
+    font-size: 10px;
+}
+
+.current-cutoff {
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #f1f4f2;
+    color: #718078;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   TABLAS
+   ========================================= */
+
+.report-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+}
+
+.report-table thead {
+    background: #f5f8f6;
+}
+
+.report-table th {
+    padding: 11px 10px;
+    border-bottom: 1px solid #e7ece9;
+    color: #6d7a73;
+    font-size: 9px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.report-table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid #edf1ee;
+    color: #45534c;
+    font-size: 10px;
+    vertical-align: middle;
+}
+
+.report-table tbody tr:hover {
+    background: #f8faf9;
+}
+
+.report-table th:not(:first-child),
+.report-table td:not(:first-child) {
+    text-align: center;
+}
+
+
+/* TOTALES */
+
+.report-table tfoot {
+    background: #f7faf8;
+}
+
+.report-table tfoot td {
+    padding: 12px 10px;
+    border-top: 1px solid #dfe8e2;
+    color: #34433b;
+    font-weight: 600;
+}
+
+
+/* NOTA DE TABLA */
+
+.report-table-note {
+    padding: 11px 15px;
+    color: #84918b;
+    font-size: 9px;
+}
+
+
+/* =========================================
+   DETALLE DE MOVIMIENTOS
+   ========================================= */
+
+.movements-report-table {
+    min-width: 650px;
+}
+
+.movement-type {
+    display: inline-block;
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-size: 9px;
+}
+
+.movement-type.entry {
+    background: #eaf5ef;
+    color: #397c5d;
+}
+
+.movement-type.exit {
+    background: #fceeee;
+    color: #ac4e4e;
+}
+
+.movement-quantity.entry {
+    color: #397c5d;
+    font-weight: 600;
+}
+
+.movement-quantity.exit {
+    color: #ac4e4e;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   TABLAS VACÍAS
+   ========================================= */
+
+.report-empty {
+    padding: 35px 15px !important;
+    color: #84918b !important;
+    text-align: center !important;
+    line-height: 1.6;
+}
+
+.report-empty strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #526159;
+    font-size: 11px;
+}
+
+
+/* =========================================
+   NOTIFICACIONES
+   ========================================= */
+
+.reports-notification {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    background: #eaf5ef;
+    border: 1px solid #d9eae0;
+    border-radius: 7px;
+}
+
+.reports-notification[hidden] {
+    display: none !important;
+}
+
+.reports-notification-message strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #356c50;
+    font-size: 11px;
+}
+
+.reports-notification-message p {
+    color: #668575;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.reports-notification button {
+    background: transparent;
+    border: none;
+    color: #668575;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 1050px) {
+
+    .report-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-submit-field {
+        grid-column: 1 / -1;
+    }
+
+    .generate-report-button {
+        width: 100%;
+    }
+
+    .reports-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .reports-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .reports-export-actions {
+        width: 100%;
+    }
+
+    .export-button {
+        flex: 1;
+    }
+
+    .report-form {
+        grid-template-columns: 1fr;
+    }
+
+    .report-submit-field {
+        grid-column: auto;
+    }
+
+    .reports-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .report-status {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .report-cutoff {
+        text-align: left;
+    }
+
+}
+
+
+/* =========================================
+   IMPRESIÓN / GUARDAR COMO PDF
+   ========================================= */
+
+@media print {
+
+    body {
+        background: #ffffff !important;
+    }
+
+    .sidebar,
+    .topbar,
+    .reports-heading,
+    .report-configuration,
+    .report-status,
+    .reports-notification,
+    .dashboard-footer,
+    .export-detail-button,
+    .reports-export-actions {
+        display: none !important;
+    }
+
+    .dashboard-container,
+    .dashboard-content,
+    .main-content {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .report-table-section,
+    .report-stat-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+    }
+
+    .report-table-container {
+        overflow: visible !important;
+    }
+
+    .report-table {
+        min-width: 0 !important;
+    }
+
+    .report-table th,
+    .report-table td {
+        font-size: 8px !important;
+    }
+
+}
