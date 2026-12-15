@@ -343,62 +343,11 @@ execute function fproducto_estado();
 
 \echo ' '
 \echo ' '
-\echo 'Paso 03.02: fentrada_stock y trg_entrada_stock .....'
-
-create or replace function fentrada_stock()
-returns trigger as $$
-begin
-	if new.cantidad <= 0 then
-		raise exception 'La cantidad de entrada debe ser mayor a cero';
-	else
-		update tmproducto
-		set stock = stock + new.cantidad
-		where pkidproduct = new.fkidproduct;
-	end if;
-	if not found then
-		raise exception 'Producto con ID % no encontrado', new.fkidproduct;
-	end if;
-
-	return new;
-end;
-$$ language plpgsql;
-
-create trigger trg_entrada_stock
-before insert or update on tmentrada	
-for each row
-execute function fentrada_stock();
+\echo 'Paso 03.02: el stock de entradas lo gestiona Spring Boot .....'
 
 \echo ' '
 \echo ' '
-\echo 'Paso 03.03: fsalida_stock y trg_salida_stock .....'
-
-create or replace function fsalida_stock()
-returns trigger as $$
-declare
-	v_stock integer;
-begin
-	if new.cantidad <= 0 then
-		raise exception 'La cantidad de salida debe ser mayor a cero';
-	end if;
-
-	select stock into v_stock from tmproducto where pkidproduct = new.fkidproduct for update;
-
-	if not found then
-		raise exception 'Producto con ID % no encontrado', new.fkidproduct;
-	end if;
-	
-	if v_stock < new.cantidad then
-		raise exception 'No hay suficiente stock para la salida. disponibilidad: %,solicitada: %', v_stock, new.cantidad;
-	end if;
-
-	return new;
-end;
-$$ language plpgsql;
-
-create trigger trg_salida_stock
-before insert or update on tmsalida	
-for each row
-execute function fsalida_stock();
+\echo 'Paso 03.03: el stock de salidas lo gestiona Spring Boot .....'
 
 \echo ' '
 \echo ' '
@@ -433,12 +382,12 @@ end;
 $$ language plpgsql;
 
 create trigger trg_entrada_inmutable
-before insert or update on tmentrada	
+before update or delete on tmentrada
 for each row
 execute function fhistorial_inmutable();
 
 create trigger trg_salida_inmutable
-before insert or update on tmsalida	
+before update or delete on tmsalida
 for each row
 execute function fhistorial_inmutable();
 
