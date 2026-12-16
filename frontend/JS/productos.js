@@ -1,4 +1,3 @@
-const API_URL = "http://localhost:8080/api";
 
 const productForm = document.getElementById("products-filter-form");
 const productSearch = document.getElementById("product-search");
@@ -124,13 +123,7 @@ async function loadProducts(filter = selectedFilter()) {
     const query = new URLSearchParams(filter);
 
     try {
-        const response = await fetch(`${API_URL}/productos${query.size ? `?${query}` : ""}`, {
-            headers: { Accept: "application/json" },
-            cache: "no-store"
-        });
-        if (!response.ok) throw new Error(`El servidor respondió con código ${response.status}.`);
-
-        const products = await response.json();
+        const products = await getJSON(`productos${query.size ? `?${query}` : ""}`);
         updateProductCount(products.length);
 
         if (products.length === 0) {
@@ -149,13 +142,7 @@ async function loadProducts(filter = selectedFilter()) {
 
 async function loadCategories() {
     try {
-        const response = await fetch(`${API_URL}/categorias`, {
-            headers: { Accept: "application/json" },
-            cache: "no-store"
-        });
-        if (!response.ok) throw new Error(`El servidor respondió con código ${response.status}.`);
-
-        const categories = await response.json();
+        const categories = await getJSON("categorias");
         categories.forEach((category) => {
             const option = document.createElement("option");
             option.value = category.id;
@@ -173,13 +160,7 @@ async function loadStockAlerts() {
     stockAlertsList.replaceChildren();
 
     try {
-        const response = await fetch(`${API_URL}/productos?stockBajo=true`, {
-            headers: { Accept: "application/json" },
-            cache: "no-store"
-        });
-        if (!response.ok) throw new Error(`El servidor respondió con código ${response.status}.`);
-
-        const products = await response.json();
+        const products = await getJSON("productos?stockBajo=true");
         if (products.length === 0) {
             const emptyMessage = document.createElement("p");
             emptyMessage.className = "empty-alerts";

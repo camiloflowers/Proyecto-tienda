@@ -8,7 +8,7 @@
    DATOS DEL SISTEMA
    ========================================= */
 
-// Se conectarán posteriormente con Flask y PostgreSQL.
+// Se consultan en Spring Boot (JS/api.js).
 
 let products = [];
 let entries = [];
@@ -145,25 +145,22 @@ function normalizeProduct(product) {
 
         code: product.code ?? product.codigo ?? "",
 
-        category: product.category ?? product.categoria ?? "Sin categoría",
+        category: product.categoria?.nombre ?? "Sin categoría",
 
         stock: parseNumber(
             product.stock ?? product.stock_actual
         ),
 
         minimumStock: parseNumber(
+            product.stockMin ??
             product.minimumStock ??
             product.minimum_stock ??
             product.stock_minimo ??
             product.minStock
         ),
 
-        cost: parseNumber(
-            product.cost ??
-            product.unitCost ??
-            product.costo_unitario ??
-            product.costo
-        )
+        // Precio de venta: el costo de compra todavía no se guarda.
+        price: parseNumber(product.precio)
 
     };
 
@@ -185,9 +182,9 @@ function normalizeMovement(movement, type) {
             movement.fecha
         ),
 
-        folio: movement.folio ?? movement.reference ?? "",
+        folio: getFolio(movement),
 
-        productId: movement.productId ?? movement.product_id,
+        productId: movement.productoId,
 
         productName: movement.productName ?? movement.producto ?? "",
 
@@ -197,7 +194,7 @@ function normalizeMovement(movement, type) {
             movement.quantity ?? movement.cantidad
         )),
 
-        reason: movement.reason ?? movement.motivo ?? "",
+        reason: getTypeLabel(movement),
 
         responsible: movement.responsible ?? movement.responsable ?? "",
 
@@ -375,7 +372,7 @@ function getCategoryData(movements, selectedCategory) {
 
         category.stock += product.stock;
 
-        category.value += product.stock * product.cost;
+        category.value += product.stock * product.price;
 
         if (product.stock <= product.minimumStock) {
 
@@ -512,7 +509,7 @@ function updateStatistics(totals) {
 
     document.getElementById("inventory-cost-detail").textContent =
 
-        `A costo de adquisición · ${formatNumber(totals.totalStock)} uds.`;
+        `A precio de venta · ${formatNumber(totals.totalStock)} uds.`;
 
 
     document.getElementById("received-units").textContent =
@@ -793,7 +790,30 @@ function generateReport() {
     }
 
 
-    const movements = getPeriodMovements(from, to);
+    const categoryProducts = new Set(
+        products
+            .map(normalizeProduct)
+            .filter(product => {
+                return selectedCategory === "all" ||
+                    product.category === selectedCategory;
+            })
+            .map(product => product.id)
+    );
+
+    const movements = getPeriodMovements(from, to).filter(movement => {
+        return categoryProducts.has(movement.productId);
+    });
+
+    // Movimientos que corresponden al tipo de reporte elegido.
+    const detail = movements.filter(movement => {
+
+        if (reportType.value === "entries") return movement.type === "entry";
+
+        if (reportType.value === "exits") return movement.type === "exit";
+
+        return reportType.value !== "inventory-only";
+
+    });
 
     const categoryData = getCategoryData(
         movements,
@@ -814,7 +834,7 @@ function generateReport() {
 
         category: selectedCategory,
 
-        movements,
+        movements: detail,
 
         categoryData,
 
@@ -827,7 +847,7 @@ function generateReport() {
 
     renderCategoryTable(categoryData, totals);
 
-    renderMovementTable(movements);
+    renderMovementTable(detail);
 
 
     const totalCategories = categoryData.length;
@@ -867,7 +887,7 @@ function generateReport() {
 
         "Reporte generado correctamente",
 
-        `${typeLabels[currentReport.type]}. Se encontraron ${movements.length} movimientos y ${totals.totalProducts} productos.`
+        `${typeLabels[currentReport.type]}. Se encontraron ${detail.length} movimientos y ${totals.totalProducts} productos.`
 
     );
 
@@ -883,81 +903,8 @@ function generateReport() {
 
 function renderReportType() {
 
-    if (!currentReport) return;
-
-
-    const type = currentReport.type;
-
-
-    const categorySection = document.querySelector(
-        ".report-table-section:not(.movements-report)"
-    );
-
-    const movementsSection = document.querySelector(
-        ".movements-report"
-    );
-
-
-    if (type === "inventory-only") {
-
-        movementsSection.hidden = true;
-
-    } else {
-
-        movementsSection.hidden = false;
-
-    }
-
-
-    if (type === "entries") {
-
-        const filtered = currentReport.movements.filter(
-
-            movement => movement.type === "entry"
-
-        );
-
-        renderMovementTable(filtered);
-
-    }
-
-
-    if (type === "exits") {
-
-        const filtered = currentReport.movements.filter(
-
-            movement => movement.type === "exit"
-
-        );
-
-        renderMovementTable(filtered);
-
-    }
-
-
-    if (type === "balance") {
-
-        renderMovementTable(currentReport.movements);
-
-    }
-
-
-    if (type === "inventory") {
-
-        renderMovementTable(currentReport.movements);
-
-    }
-
-
-    if (type === "inventory-only") {
-
-        categorySection.hidden = false;
-
-    } else {
-
-        categorySection.hidden = false;
-
-    }
+    document.querySelector(".movements-report").hidden =
+        currentReport.type === "inventory-only";
 
 }
 
@@ -970,7 +917,8 @@ reportForm.addEventListener("submit", event => {
 
     event.preventDefault();
 
-    generateReport();
+    // Cada reporte se genera con los datos más recientes.
+    loadReportData();
 
 });
 
@@ -1052,7 +1000,7 @@ document.getElementById("export-csv").addEventListener("click", () => {
 
         "Existencias",
 
-        "Valor",
+        "Valor (precio de venta)",
 
         "Entradas",
 
@@ -1133,11 +1081,9 @@ document.getElementById("export-detail").addEventListener("click", () => {
 
         "Código",
 
-        "Tipo",
-
+        "Movimiento",
         "Cantidad",
-
-        "Motivo",
+        "Tipo",
 
         "Responsable"
 
@@ -1146,7 +1092,7 @@ document.getElementById("export-detail").addEventListener("click", () => {
 
     const rows = currentReport.movements.map(movement => [
 
-        movement.date.toISOString(),
+        `${getLocalDateString(movement.date)} ${movement.date.toTimeString().slice(0, 5)}`,
 
         movement.folio,
 
@@ -1217,19 +1163,6 @@ document.getElementById("export-pdf").addEventListener("click", () => {
    RECIBIR INFORMACIÓN DEL BACKEND
    ========================================= */
 
-/*
-    Esta función será utilizada posteriormente
-    para alimentar los reportes con datos reales.
-
-    Ejemplo de estructura:
-
-    setReportData({
-        products: [],
-        entries: [],
-        exits: []
-    });
-*/
-
 function setReportData(data) {
 
     if (!data || typeof data !== "object") {
@@ -1264,69 +1197,84 @@ function setReportData(data) {
 
     loadCategories();
 
+}
+
+
+/* =========================================
+   CARGAR DATOS Y GENERAR EL REPORTE
+   ========================================= */
+
+function showReportMessage(message) {
 
     currentReport = null;
 
-
-    reportStatusText.textContent =
-
-        "Datos actualizados. Genera un nuevo reporte.";
-
-
-    reportCutoff.textContent =
-
-        `Corte: ${getLocalDateString()}`;
-
-
-    updateStatistics({
-
-        inventoryValue: 0,
-
-        totalProducts: 0,
-
-        totalStock: 0,
-
-        received: 0,
-
-        removed: 0,
-
-        balance: 0
-
+    [
+        "inventory-value",
+        "received-units",
+        "removed-units",
+        "movement-balance"
+    ].forEach(id => {
+        document.getElementById(id).textContent = "—";
     });
 
+    document.getElementById("inventory-cost-detail").textContent = "A precio de venta";
 
-    categoryReportList.innerHTML = `
+    categoryReportList.innerHTML =
+        `<tr><td colspan="7" class="report-empty">${message}</td></tr>`;
 
-        <tr>
-
-            <td colspan="7" class="report-empty">
-
-                <strong>Genera un nuevo reporte.</strong>
-
-                Los datos han sido actualizados.
-
-            </td>
-
-        </tr>
-
-    `;
-
+    movementReportList.innerHTML =
+        `<tr><td colspan="6" class="report-empty">${message}</td></tr>`;
 
     categoryReportFooter.innerHTML = "";
 
-    movementReportList.innerHTML = `
+    reportStatusText.textContent = message;
 
-        <tr>
+    reportCutoff.textContent = "Sin datos";
 
-            <td colspan="6" class="report-empty">
+}
 
-                Genera un nuevo reporte para consultar los movimientos.
 
-            </td>
+async function loadReportData() {
 
-        </tr>
+    const submitButton = reportForm.querySelector("button[type='submit']");
 
-    `;
+    submitButton.disabled = true;
+
+    hideNotification();
+
+    showReportMessage("Cargando datos…");
+
+    try {
+
+        const [products, movements] = await Promise.all([
+            getJSON("productos"),
+            getMovements()
+        ]);
+
+        setReportData({ products, ...movements });
+
+    } catch (error) {
+
+        showReportMessage("No se pudieron cargar los datos.");
+
+        showNotification(
+            "No se pudo generar el reporte",
+            "Confirma que Spring Boot esté activo en localhost:8080 y vuelve a intentarlo."
+        );
+
+        console.error("Error al cargar los datos del reporte:", error);
+
+        return;
+
+    } finally {
+
+        submitButton.disabled = false;
+
+    }
+
+    showReportMessage("Elige un período válido y genera el reporte.");
+
+    generateReport();
 
 }
 
@@ -1335,75 +1283,22 @@ function setReportData(data) {
    INICIALIZAR PANTALLA
    ========================================= */
 
-function initializeReports() {
+async function initializeReports() {
 
     const today = new Date();
 
     const previousWeek = new Date();
 
-    previousWeek.setDate(today.getDate() - 7);
-
+    previousWeek.setDate(today.getDate() - 6);
 
     dateFrom.value = getLocalDateString(previousWeek);
 
     dateTo.value = getLocalDateString(today);
 
+    await loadReportData();
 
-    loadCategories();
-
-
-    updateStatistics({
-
-        inventoryValue: 0,
-
-        totalProducts: 0,
-
-        totalStock: 0,
-
-        received: 0,
-
-        removed: 0,
-
-        balance: 0
-
-    });
-
-
-    categoryReportList.innerHTML = `
-
-        <tr>
-
-            <td colspan="7" class="report-empty">
-
-                <strong>Todavía no hay productos registrados.</strong>
-
-                El inventario aparecerá aquí cuando existan productos.
-
-            </td>
-
-        </tr>
-
-    `;
-
-
-    movementReportList.innerHTML = `
-
-        <tr>
-
-            <td colspan="6" class="report-empty">
-
-                <strong>No hay movimientos registrados.</strong>
-
-                Las entradas y salidas aparecerán aquí cuando se registren.
-
-            </td>
-
-        </tr>
-
-    `;
-
-
-    categoryReportFooter.innerHTML = "";
+    // El primer reporte se genera solo; el aviso es para los que pide el usuario.
+    if (currentReport) hideNotification();
 
 }
 

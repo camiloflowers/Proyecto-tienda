@@ -136,7 +136,7 @@
                     </div>
 
                     <div class="logout-container">
-                        <a href="../index.html">Cerrar sesión</a>
+                        <a href="index.html">Cerrar sesión</a>
                     </div>
 
                 </div>
@@ -156,7 +156,7 @@
                         <h1>Reportes de inventario</h1>
 
                         <p>
-                            Analiza existencias, costos y movimientos en un solo lugar.
+                            Analiza existencias, valor y movimientos en un solo lugar.
                         </p>
 
                     </div>
@@ -340,7 +340,7 @@
                         <h2 id="inventory-value">—</h2>
 
                         <span id="inventory-cost-detail">
-                            A costo de adquisición
+                            A precio de venta
                         </span>
 
                     </div>
@@ -461,8 +461,8 @@
 
                     <div class="report-table-note">
 
-                        El valor se calcula con el costo unitario registrado.
-                        No incluye precios de venta ni ingresos.
+                        El valor se calcula con el precio de venta de cada producto.
+                        El costo de compra todavía no se guarda.
 
                     </div>
 
@@ -511,11 +511,11 @@
 
                                     <th>Producto</th>
 
-                                    <th>Tipo</th>
+                                    <th>Movimiento</th>
 
                                     <th>Cantidad</th>
 
-                                    <th>Motivo</th>
+                                    <th>Tipo</th>
 
                                     <th>Responsable</th>
 
@@ -590,6 +590,7 @@
 
 
     <!-- JAVASCRIPT -->
+    <script src="JS/api.js"></script>
     <script src="JS/reportes.js"></script>
 
 </body>

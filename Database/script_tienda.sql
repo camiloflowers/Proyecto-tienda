@@ -1,6 +1,6 @@
 -- Script para crear la base de datos ----> bdtiendamanguitos		              
 -- Autor. Camilo florez            
--- Fecha de última actualización: Miercoles 17/Nov/2026 
+-- Fecha de última actualización: Martes 15/Dic/2026 
 
 -- Abrir_Postgres_desde_consola
 -- 1.- Cmd
@@ -11,6 +11,13 @@
 -- 4.- C:\....>  psql -h localhost -U username/postgres -d Name_BD/BDRetardados  -p port
 -- postgres=# SELECT version();
 
+
+-- ATENCIÓN: este es el único script de la base de datos y la crea DESDE CERO.
+-- Si bdtiendamanguitos ya existe, la ELIMINA con todos sus datos.
+-- Antes de ejecutarlo, detén Spring Boot y cierra otras conexiones a la base.
+
+-- Detiene el script en el primer error, para no dejar la base a medias.
+\set ON_ERROR_STOP on
 
 \! cls
 \echo ' '
@@ -200,10 +207,14 @@ ORDER BY c.pkidcatego;
 \echo ' '
 \echo ' '
 \echo 'Paso 02.03: Creando TMUSUARIOS ......................'
+-- pgcrypto permite cifrar las contraseñas con crypt()
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- SELECT ' '  AS paso, pg_sleep(02);
 CREATE   TABLE    tmusuarios(
 	pkcedusua  varchar(15)   not null  primary key,
 	nombre     varchar(50)   not null,
+	usuario    varchar(30)   UNIQUE,   -- nombre para iniciar sesión
+	clave      varchar(60),            -- contraseña cifrada con BCrypt, nunca en texto plano
 	fkcods     INTEGER       not null  DEFAULT 2,
 	foreign  key(fkcods)  references  tmstatus(pkcods)
 			on  update  cascade  on  delete    restrict );
@@ -343,6 +354,8 @@ execute function fproducto_estado();
 
 \echo ' '
 \echo ' '
+-- El stock NO se modifica con triggers: Spring Boot lo actualiza en la misma
+-- transacción que registra cada movimiento. Un trigger aquí lo contaría dos veces.
 \echo 'Paso 03.02: el stock de entradas lo gestiona Spring Boot .....'
 
 \echo ' '
@@ -356,6 +369,11 @@ execute function fproducto_estado();
 create or replace function fproducto_vencimiento()
 returns trigger as $$
 begin
+	-- Si la fecha no cambia, no se revisa: así se puede retirar el stock ya vencido.
+	if TG_OP = 'UPDATE' and new.fecha_vencimiento is not distinct from old.fecha_vencimiento then
+		return new;
+	end if;
+
 	if new.fecha_vencimiento is not null
 		and new.fecha_vencimiento < current_date then
 		raise exception 'no se puede registrar un producto ya vencido (vence: %)', new.fecha_vencimiento;
@@ -381,6 +399,7 @@ begin
 end;
 $$ language plpgsql;
 
+-- Solo UPDATE o DELETE: con INSERT se bloquearían los movimientos nuevos.
 create trigger trg_entrada_inmutable
 before update or delete on tmentrada
 for each row
@@ -391,3 +410,30 @@ before update or delete on tmsalida
 for each row
 execute function fhistorial_inmutable();
 
+
+----------------------------------------------------------------------------
+-- 04.- PRIMER USUARIO
+----------------------------------------------------------------------------
+-- Se pide por teclado para no dejar ninguna contraseña escrita en el script.
+\echo ' '
+\echo ' '
+\echo 'Paso 04: PRIMER USUARIO PARA INICIAR SESIÓN (contraseña de 8 a 72 caracteres)'
+
+\prompt 'Cédula: ' cedula
+\prompt 'Nombre completo: ' nombre
+\prompt 'Nombre de usuario: ' usuario
+\prompt 'Contraseña: ' clave
+
+SELECT trim(:'cedula') <> '' AND trim(:'nombre') <> '' AND trim(:'usuario') <> ''
+   AND length(:'clave') >= 8 AND octet_length(:'clave') <= 72 AS datos_ok \gset
+
+\if :datos_ok
+	INSERT INTO tmusuarios (pkcedusua, nombre, usuario, clave)
+	VALUES (trim(:'cedula'), trim(:'nombre'), trim(:'usuario'), crypt(:'clave', gen_salt('bf', 10)));
+	\echo 'Usuario creado. Ya puedes iniciar sesión.'
+\else
+	\echo 'No se creó el usuario: faltan datos o la contraseña no tiene entre 8 y 72 caracteres.'
+	\echo 'La base de datos quedó lista. En Backend/README.md se explica cómo crear usuarios.'
+\endif
+
+\unset clave

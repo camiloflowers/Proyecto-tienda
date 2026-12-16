@@ -9,7 +9,6 @@ public record MovimientoResponse(
         String producto,
         Integer cantidad,
         String tipo,
-        String usuarioId,
         String usuario,
         Integer stockActual) {
 }

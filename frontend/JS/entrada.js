@@ -6,14 +6,18 @@
 
 /* CONFIGURACIÓN */
 
-const API_URL = "http://localhost:8080/api";
+const ENTRIES_PER_PAGE = 6;
 
 // Productos cargados desde Spring Boot
 let products = [];
 
-// Entradas registradas en esta sesión
-// (el servidor todavía no ofrece una consulta del historial)
+// Historial de entradas guardado en el servidor
 let entries = [];
+
+let currentPage = 1;
+
+// Mensaje mientras el historial no está cargado
+let historyMessage = "Cargando historial…";
 
 let isSubmitting = false;
 
@@ -25,8 +29,6 @@ const entryForm = document.getElementById("entry-form");
 const entryProduct = document.getElementById("entry-product");
 
 const entryQuantity = document.getElementById("entry-quantity");
-
-const entryUser = document.getElementById("entry-user");
 
 const stockPreviewText = document.getElementById("stock-preview-text");
 
@@ -113,14 +115,16 @@ function renderEntries() {
 
     });
 
+    renderPagination(visible.length);
+
     if (visible.length === 0) {
 
         entriesList.innerHTML = `
             <tr>
                 <td colspan="4" class="entries-empty">
-                    ${entries.length === 0
-                        ? "Todavía no hay entradas registradas en esta sesión."
-                        : "No se encontraron resultados."}
+                    ${historyMessage ?? (entries.length === 0
+                        ? "Todavía no hay entradas registradas."
+                        : "No hay entradas con estos filtros.")}
                 </td>
             </tr>
         `;
@@ -129,7 +133,9 @@ function renderEntries() {
 
     }
 
-    entriesList.innerHTML = visible.map(entry => `
+    const start = (currentPage - 1) * ENTRIES_PER_PAGE;
+
+    entriesList.innerHTML = visible.slice(start, start + ENTRIES_PER_PAGE).map(entry => `
         <tr>
             <td>${escapeHTML(new Date(entry.date).toLocaleString("es-CO", {
                 dateStyle: "short",
@@ -144,9 +150,120 @@ function renderEntries() {
 }
 
 
-entrySearch.addEventListener("input", renderEntries);
+/* PAGINACIÓN */
 
-entryPeriod.addEventListener("change", renderEntries);
+const entriesPagination = document.getElementById("entries-pagination");
+
+function renderPagination(total) {
+
+    const pages = Math.ceil(total / ENTRIES_PER_PAGE);
+
+    currentPage = Math.min(currentPage, Math.max(pages, 1));
+
+    if (pages <= 1) {
+        entriesPagination.innerHTML = "";
+        return;
+    }
+
+    entriesPagination.innerHTML = `
+        <button type="button" data-page="${currentPage - 1}" aria-label="Página anterior"
+            ${currentPage === 1 ? "disabled" : ""}>‹</button>
+        <span>Página ${currentPage} de ${pages}</span>
+        <button type="button" data-page="${currentPage + 1}" aria-label="Página siguiente"
+            ${currentPage === pages ? "disabled" : ""}>›</button>
+    `;
+
+}
+
+
+entriesPagination.addEventListener("click", event => {
+
+    const button = event.target.closest("button[data-page]");
+
+    if (!button || button.disabled) return;
+
+    currentPage = Number(button.dataset.page);
+
+    renderEntries();
+
+});
+
+
+function filterEntries() {
+
+    currentPage = 1;
+
+    renderEntries();
+
+}
+
+
+entrySearch.addEventListener("input", filterEntries);
+
+entryPeriod.addEventListener("change", filterEntries);
+
+
+/* CARGAR HISTORIAL */
+
+async function loadEntries() {
+
+    try {
+
+        entries = (await getJSON("entradas")).map(movement => ({
+            date: movement.fecha,
+            folio: getFolio(movement),
+            product: movement.producto,
+            quantity: movement.cantidad,
+            responsible: movement.responsable
+        }));
+
+        historyMessage = null;
+
+        updateStatistics();
+
+    } catch (error) {
+
+        entries = [];
+
+        historyMessage = "No se pudo cargar el historial.";
+
+        console.error("Error al cargar el historial de entradas:", error);
+
+    }
+
+    renderEntries();
+
+}
+
+
+/* ESTADÍSTICAS */
+
+function updateStatistics() {
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // La semana empieza el lunes.
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - (today.getDay() + 6) % 7);
+
+    const since = date => entries.filter(entry => new Date(entry.date) >= date);
+
+    const units = list => list.reduce((total, entry) => total + entry.quantity, 0);
+
+    const todayEntries = since(today);
+
+    const weekEntries = since(weekStart);
+
+    document.getElementById("units-today").textContent = units(todayEntries);
+
+    document.getElementById("entries-today").textContent = `${todayEntries.length} entradas registradas`;
+
+    document.getElementById("entries-week").textContent = weekEntries.length;
+
+    document.getElementById("units-week").textContent = `${units(weekEntries)} unidades recibidas`;
+
+}
 
 
 /* NOTIFICACIONES */
@@ -192,16 +309,7 @@ async function loadProducts(selectedId = "") {
 
     try {
 
-        const response = await fetch(`${API_URL}/productos`, {
-            headers: { Accept: "application/json" },
-            cache: "no-store"
-        });
-
-        if (!response.ok) {
-            throw new Error(`El servidor respondió con código ${response.status}.`);
-        }
-
-        products = await response.json();
+        products = await getJSON("productos");
 
     } catch (error) {
 
@@ -302,13 +410,11 @@ entryForm.addEventListener("submit", async event => {
 
     const quantity = Number(entryQuantity.value);
 
-    const userId = entryUser.value.trim();
-
-    if (!productId || !Number.isInteger(quantity) || quantity <= 0 || !userId) {
+    if (!productId || !Number.isInteger(quantity) || quantity <= 0) {
 
         showNotification(
             "Datos incorrectos",
-            "Verifica el producto, la cantidad y la cédula del responsable.",
+            "Verifica el producto y la cantidad.",
             "warning"
         );
 
@@ -323,16 +429,11 @@ entryForm.addEventListener("submit", async event => {
 
     try {
 
-        const response = await fetch(`${API_URL}/entradas`, {
+        const response = await apiFetch("entradas", {
             method: "POST",
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify({
                 productoId: productId,
-                cantidad: quantity,
-                usuarioId: userId
+                cantidad: quantity
             })
         });
 
@@ -348,17 +449,9 @@ entryForm.addEventListener("submit", async event => {
 
         const movement = await response.json();
 
-        entries.unshift({
-            date: movement.fecha,
-            folio: `ENT-${String(movement.id).padStart(4, "0")}`,
-            product: movement.producto,
-            quantity: movement.cantidad,
-            responsible: movement.usuario ?? movement.usuarioId
-        });
-
         entryForm.reset();
 
-        renderEntries();
+        currentPage = 1;
 
         showNotification(
             "Entrada registrada correctamente",
@@ -366,7 +459,7 @@ entryForm.addEventListener("submit", async event => {
             "success"
         );
 
-        await loadProducts();
+        await Promise.all([loadProducts(), loadEntries()]);
 
     } catch (error) {
 
@@ -394,7 +487,9 @@ async function initializeEntries() {
 
     renderEntries();
 
-    if (!await loadProducts()) {
+    const [productsLoaded] = await Promise.all([loadProducts(), loadEntries()]);
+
+    if (!productsLoaded) {
 
         showNotification(
             "No se pudo cargar el formulario",

@@ -18,6 +18,14 @@ public class Usuario {
     @Column(name = "nombre")
     private String nombre;
 
+    // Nombre con el que inicia sesión
+    @Column(name = "usuario")
+    private String usuario;
+
+    // Contraseña cifrada con BCrypt; nunca se envía al navegador
+    @Column(name = "clave")
+    private String clave;
+
     @ManyToOne
     @JoinColumn(name = "fkcods")
     private Status status;
@@ -31,5 +39,17 @@ public class Usuario {
 
     public String getNombre() {
         return nombre;
+    }
+
+    public String getUsuario() {
+        return usuario;
+    }
+
+    public String getClave() {
+        return clave;
+    }
+
+    public boolean estaActivo() {
+        return status != null && "ACTIVO".equals(status.getDescripcion());
     }
 }

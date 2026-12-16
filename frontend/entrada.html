@@ -129,7 +129,7 @@
                     </div>
 
                     <div class="logout-container">
-                        <a href="../index.html">Cerrar sesión</a>
+                        <a href="index.html">Cerrar sesión</a>
                     </div>
 
                 </div>
@@ -382,22 +382,13 @@
 
 
                             <!-- RESPONSABLE -->
-                            <div class="form-group">
+                            <div class="form-group session-user">
 
-                                <label for="entry-user">
-                                    Cédula del responsable *
-                                </label>
+                                <span>Responsable</span>
 
-                                <input
-                                    type="text"
-                                    id="entry-user"
-                                    name="usuarioId"
-                                    maxlength="15"
-                                    autocomplete="off"
-                                    placeholder="Cédula registrada"
-                                    required>
+                                <strong class="session-name">—</strong>
 
-                                <small>Debe pertenecer a un usuario registrado.</small>
+                                <small>Se registra con tu sesión.</small>
 
                             </div>
 
@@ -584,6 +575,7 @@
 
 
     <!-- JAVASCRIPT -->
+    <script src="JS/api.js"></script>
     <script src="JS/entrada.js"></script>
 
 </body>

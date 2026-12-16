@@ -201,6 +201,11 @@
     cursor: pointer;
 }
 
+.entries-pagination span {
+    font-size: 11px;
+    color: #65736b;
+}
+
 .entries-pagination button.active {
     background: #e7f2ed;
     color: #176344;

@@ -8,6 +8,5 @@ import jakarta.validation.constraints.Positive;
 public record SalidaRequest(
         @NotNull @Positive Integer productoId,
         @NotNull @Positive Integer cantidad,
-        @NotBlank String usuarioId,
         @NotBlank @Pattern(regexp = "VENTA|RETIRO") String tipo) {
 }

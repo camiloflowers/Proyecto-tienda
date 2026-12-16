@@ -137,7 +137,7 @@
                     </div>
 
                     <div class="logout-container">
-                        <a href="../index.html">Cerrar sesión</a>
+                        <a href="index.html">Cerrar sesión</a>
                     </div>
 
                 </div>
@@ -218,11 +218,9 @@
 
                         <p>Unidades retiradas hoy</p>
 
-                        <h2 id="units-today">0</h2>
+                        <h2 id="units-today">—</h2>
 
-                        <span id="sales-today-detail">
-                            0 salidas registradas
-                        </span>
+                        <span id="sales-today-detail"></span>
 
                     </div>
 
@@ -232,25 +230,21 @@
 
                         <p>Salidas esta semana</p>
 
-                        <h2 id="sales-week">0</h2>
+                        <h2 id="sales-week">—</h2>
 
-                        <span id="sales-week-detail">
-                            0 unidades retiradas
-                        </span>
+                        <span id="sales-week-detail"></span>
 
                     </div>
 
 
-                    <!-- AJUSTES POR DAÑO -->
+                    <!-- RETIROS DE HOY -->
                     <div class="stat-card">
 
-                        <p>Ajustes por daño hoy</p>
+                        <p>Retiros hoy</p>
 
-                        <h2 id="damage-adjustments">0</h2>
+                        <h2 id="withdrawals-today">—</h2>
 
-                        <span id="damage-detail">
-                            Sin ajustes registrados
-                        </span>
+                        <span id="withdrawals-detail"></span>
 
                     </div>
 
@@ -272,7 +266,7 @@
                             <h3>Historial de salidas</h3>
 
                             <p>
-                                Retiros internos con motivo y responsable
+                                Ventas y retiros con su responsable
                             </p>
 
                         </div>
@@ -299,27 +293,15 @@
                                 <select id="reason-filter">
 
                                     <option value="all">
-                                        Todos los motivos
+                                        Ventas y retiros
                                     </option>
 
                                     <option value="Venta">
                                         Venta
                                     </option>
 
-                                    <option value="Consumo interno">
-                                        Consumo interno
-                                    </option>
-
-                                    <option value="Daño de mercancía">
-                                        Daño de mercancía
-                                    </option>
-
-                                    <option value="Traslado a almacén">
-                                        Traslado a almacén
-                                    </option>
-
-                                    <option value="Ajuste de inventario">
-                                        Ajuste de inventario
+                                    <option value="Retiro">
+                                        Retiro
                                     </option>
 
                                 </select>
@@ -345,7 +327,7 @@
 
                                         <th>Unidades</th>
 
-                                        <th>Motivo / Responsable</th>
+                                        <th>Tipo / Responsable</th>
 
                                     </tr>
 
@@ -511,29 +493,20 @@
 
                                 </select>
 
-                                <small>El servidor guarda «Venta» o «Retiro»; el motivo detallado solo se ve en esta sesión.</small>
+                                <small>El servidor guarda «Venta» o «Retiro»; el motivo detallado todavía no se guarda.</small>
 
                             </div>
 
 
 
                             <!-- RESPONSABLE -->
-                            <div class="form-group">
+                            <div class="form-group session-user">
 
-                                <label for="sale-responsible">
-                                    Cédula del responsable *
-                                </label>
+                                <span>Responsable</span>
 
-                                <input
-                                    type="text"
-                                    id="sale-responsible"
-                                    name="usuarioId"
-                                    maxlength="15"
-                                    autocomplete="off"
-                                    placeholder="Cédula registrada"
-                                    required>
+                                <strong class="session-name">—</strong>
 
-                                <small>Debe pertenecer a un usuario registrado.</small>
+                                <small>Se registra con tu sesión.</small>
 
                             </div>
 
@@ -678,6 +651,7 @@
 
 
     <!-- JAVASCRIPT -->
+    <script src="JS/api.js"></script>
     <script src="JS/salida.js"></script>
 
 </body>

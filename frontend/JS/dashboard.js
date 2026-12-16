@@ -8,9 +8,7 @@
    DATOS DEL SISTEMA
    ========================================= */
 
-// Los productos se consultan en Spring Boot.
-// El historial de movimientos todavía no tiene una consulta en el servidor.
-const API_URL = "http://localhost:8080/api";
+// Los productos y los movimientos se consultan en Spring Boot (JS/api.js).
 let movementsAvailable = false;
 
 let products = [];
@@ -829,7 +827,7 @@ function initializeDashboard() {
 
 function showMovementsUnavailable() {
 
-    const message = "El historial de movimientos todavía no está conectado al servidor.";
+    const message = "No se pudo cargar el historial de movimientos.";
 
     activitySummary.innerHTML = `<p class="report-empty">${message}</p>`;
 
@@ -846,16 +844,16 @@ async function loadDashboardInventory() {
 
     try {
 
-        const response = await fetch(`${API_URL}/productos`, {
-            headers: { Accept: "application/json" },
-            cache: "no-store"
-        });
+        const [products, movements] = await Promise.all([
+            getJSON("productos"),
+            // Si falla el historial, el inventario se muestra igualmente.
+            getMovements().catch(error => {
+                console.error("Error al cargar los movimientos:", error);
+                return {};
+            })
+        ]);
 
-        if (!response.ok) {
-            throw new Error(`El servidor respondió con código ${response.status}.`);
-        }
-
-        setDashboardData({ products: await response.json() });
+        setDashboardData({ products, ...movements });
 
     } catch (error) {
 

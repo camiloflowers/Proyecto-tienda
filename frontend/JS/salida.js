@@ -10,17 +10,17 @@
    CONFIGURACIÓN
    ========================================= */
 
-const API_URL = "http://localhost:8080/api";
-
 // Cantidad de registros por página
 const SALES_PER_PAGE = 6;
 
 // Productos disponibles (se cargan desde Spring Boot)
 let products = [];
 
-// Salidas registradas en esta sesión
-// (el servidor todavía no ofrece una consulta del historial)
+// Historial de salidas guardado en el servidor
 let sales = [];
+
+// Mensaje mientras el historial no está cargado
+let historyMessage = "Cargando historial…";
 
 // Página actual del historial
 let currentPage = 1;
@@ -44,8 +44,6 @@ const saleReason = document.getElementById("sale-reason");
 const saleDate = document.getElementById("sale-date");
 
 const saleReference = document.getElementById("sale-reference");
-
-const saleResponsible = document.getElementById("sale-responsible");
 
 const saleObservations = document.getElementById("sale-observations");
 
@@ -185,16 +183,7 @@ async function loadProducts(selectedId = "") {
 
     try {
 
-        const response = await fetch(`${API_URL}/productos`, {
-            headers: { Accept: "application/json" },
-            cache: "no-store"
-        });
-
-        if (!response.ok) {
-            throw new Error(`El servidor respondió con código ${response.status}.`);
-        }
-
-        products = (await response.json()).map(product => ({
+        products = (await getJSON("productos")).map(product => ({
             id: product.id,
             name: product.nombre ?? "",
             code: product.codigo ?? "",
@@ -450,9 +439,9 @@ salesForm.addEventListener("submit", async event => {
     }
 
 
-    /* VALIDAR MOTIVO Y RESPONSABLE */
+    /* VALIDAR MOTIVO */
 
-    if (!saleReason.value || !saleResponsible.value.trim()) {
+    if (!saleReason.value) {
 
         showNotification(
             "Datos incompletos",
@@ -496,16 +485,11 @@ salesForm.addEventListener("submit", async event => {
 
     try {
 
-        const response = await fetch(`${API_URL}/salidas`, {
+        const response = await apiFetch("salidas", {
             method: "POST",
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify({
                 productoId: product.id,
                 cantidad: quantity,
-                usuarioId: saleResponsible.value.trim(),
                 tipo: reason === "Venta" ? "VENTA" : "RETIRO"
             })
         });
@@ -526,25 +510,9 @@ salesForm.addEventListener("submit", async event => {
 
         const movement = await response.json();
 
-        sales.unshift({
-            id: movement.id,
-            folio: `SAL-${String(movement.id).padStart(4, "0")}`,
-            productId: product.id,
-            productName: movement.producto,
-            productCode: product.code,
-            quantity: movement.cantidad,
-            reason,
-            date: movement.fecha.slice(0, 10),
-            createdAt: movement.fecha,
-            responsible: movement.usuario ?? movement.usuarioId,
-            observations: ""
-        });
-
         clearForm();
 
         currentPage = 1;
-
-        renderSales();
 
         showNotification(
             "Salida registrada correctamente",
@@ -552,7 +520,7 @@ salesForm.addEventListener("submit", async event => {
             "success"
         );
 
-        await loadProducts();
+        await Promise.all([loadProducts(), loadSales()]);
 
     } catch (error) {
 
@@ -648,11 +616,9 @@ function renderSales() {
 
                 <td colspan="4" class="sales-empty">
 
-                    <strong>No hay salidas registradas en esta sesión.</strong>
-
-                    <br>
-
-                    Las salidas que registres aparecerán aquí.
+                    ${historyMessage ?? (sales.length === 0
+                        ? "<strong>No hay salidas registradas.</strong><br>Las salidas que registres aparecerán aquí."
+                        : "No hay salidas con estos filtros.")}
 
                 </td>
 
@@ -785,16 +751,19 @@ function updateStatistics() {
     );
 
 
-    /* AJUSTES POR DAÑO */
+    /* VENTAS Y RETIROS */
 
-    const damageSales = todaySales.filter(
-        sale => sale.reason === "Daño de mercancía"
+    const withdrawals = todaySales.filter(
+        sale => sale.reason === "Retiro"
+    );
+
+    const withdrawnUnits = withdrawals.reduce(
+        (total, sale) => total + sale.quantity,
+        0
     );
 
 
-    const damageProducts = [...new Set(
-        damageSales.map(sale => sale.productName)
-    )];
+    if (historyMessage) return;
 
 
     document.getElementById("units-today").textContent =
@@ -802,7 +771,7 @@ function updateStatistics() {
 
 
     document.getElementById("sales-today-detail").textContent =
-        `${todaySales.length} salidas en esta sesión`;
+        `${todaySales.length} salidas registradas`;
 
 
     document.getElementById("sales-week").textContent =
@@ -810,17 +779,14 @@ function updateStatistics() {
 
 
     document.getElementById("sales-week-detail").textContent =
-        `${unitsWeek} unidades en esta sesión`;
+        `${unitsWeek} unidades retiradas`;
 
 
-    document.getElementById("damage-adjustments").textContent =
-        damageSales.length;
+    document.getElementById("withdrawals-today").textContent =
+        withdrawals.length;
 
-
-    document.getElementById("damage-detail").textContent =
-        damageProducts.length > 0
-            ? damageProducts.join(", ")
-            : "Sin ajustes en esta sesión";
+    document.getElementById("withdrawals-detail").textContent =
+        `${withdrawnUnits} uds. retiradas · ${unitsToday - withdrawnUnits} vendidas`;
 
 }
 
@@ -971,10 +937,8 @@ exportHistoryButton.addEventListener("click", () => {
         "Producto",
         "Código",
         "Unidades retiradas",
-        "Motivo",
-        "Responsable",
-        "Referencia",
-        "Observaciones"
+        "Tipo",
+        "Responsable"
 
     ];
 
@@ -987,9 +951,7 @@ exportHistoryButton.addEventListener("click", () => {
         sale.productCode,
         sale.quantity,
         sale.reason,
-        sale.responsible,
-        sale.reference || "",
-        sale.observations
+        sale.responsible
 
     ]);
 
@@ -1045,13 +1007,48 @@ exportHistoryButton.addEventListener("click", () => {
    INICIALIZAR PANTALLA
    ========================================= */
 
+async function loadSales() {
+
+    try {
+
+        sales = (await getJSON("salidas")).map(movement => ({
+            id: movement.id,
+            folio: getFolio(movement),
+            productName: movement.producto,
+            productCode: movement.codigo,
+            quantity: movement.cantidad,
+            reason: getTypeLabel(movement),
+            date: movement.fecha.slice(0, 10),
+            createdAt: movement.fecha,
+            responsible: movement.responsable
+        }));
+
+        historyMessage = null;
+
+    } catch (error) {
+
+        sales = [];
+
+        historyMessage = "No se pudo cargar el historial.";
+
+        console.error("Error al cargar el historial de salidas:", error);
+
+    }
+
+    renderSales();
+
+}
+
+
 async function initializeSales() {
 
     saleDate.value = getLocalDate();
 
     renderSales();
 
-    if (!await loadProducts()) {
+    const [productsLoaded] = await Promise.all([loadProducts(), loadSales()]);
+
+    if (!productsLoaded) {
 
         showNotification(
             "No se pudo cargar el formulario",

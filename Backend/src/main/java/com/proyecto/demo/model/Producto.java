@@ -24,7 +24,7 @@ public class Producto {
     @Column(name = "precio")
     private BigDecimal precio;
 
-    // El stock solo se actualiza por los triggers (entradas y salidas)
+    // El stock solo lo actualiza MovimientoService (entradas y salidas)
     @Column(name = "stock", updatable = false)
     private Integer stock;
 

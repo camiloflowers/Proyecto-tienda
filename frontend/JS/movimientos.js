@@ -3,7 +3,7 @@
    MOVIMIENTOS - CASA MANGO
 ========================================= */
 
-// Datos que posteriormente recibiremos del backend.
+// Datos recibidos de Spring Boot.
 let entries = [];
 let exits = [];
 
@@ -12,6 +12,9 @@ let allMovements = [];
 
 // Movimientos que se muestran según los filtros.
 let filteredMovements = [];
+
+// Mensaje mientras no hay datos cargados.
+let loadMessage = null;
 
 
 /* =========================================
@@ -92,7 +95,7 @@ function formatDate(value) {
 ========================================= */
 
 // Admite diferentes nombres de propiedades
-// para facilitar la futura conexión con Flask.
+// para no depender del formato del servidor.
 function normalizeMovement(movement, type) {
     const date =
         movement.date ??
@@ -284,7 +287,7 @@ function renderMovements(movements, emptyMessage = null) {
 
     if (movements.length === 0) {
 
-        const message = emptyMessage ||
+        const message = emptyMessage || loadMessage ||
             (
                 allMovements.length === 0
                     ? "No hay movimientos registrados."
@@ -354,8 +357,7 @@ function clearFilters() {
    DATOS PARA EL BACKEND
 ========================================= */
 
-// Esta función será utilizada cuando Flask
-// entregue los movimientos registrados.
+// Recibe los movimientos registrados en el servidor.
 function setMovementsData(data) {
 
     entries = Array.isArray(data.entries)
@@ -405,11 +407,36 @@ function initializeMovements() {
             }
         });
 
-    // Estado inicial sin datos ficticios.
-    entries = [];
-    exits = [];
+    loadMovements();
 
-    buildMovements();
+}
+
+
+// Consulta el historial en Spring Boot.
+async function loadMovements() {
+
+    loadMessage = "Cargando movimientos…";
+
+    renderMovements([]);
+
+    try {
+
+        const data = await getMovements();
+
+        loadMessage = null;
+
+        setMovementsData(data);
+
+    } catch (error) {
+
+        loadMessage = "No se pudo cargar el historial. Confirma que Spring Boot esté activo en localhost:8080 y vuelve a cargar la página.";
+
+        renderMovements([]);
+
+        console.error("Error al cargar los movimientos:", error);
+
+    }
+
 }
 
 

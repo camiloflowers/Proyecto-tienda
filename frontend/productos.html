@@ -48,13 +48,19 @@
                         </a>
                     </li>
                     <li>
+                        <a href="movimientos.html">
+                            <span class="menu-icon" aria-hidden="true">↔</span>
+                            <span>Movimientos</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="#stock-alerts" id="low-stock-shortcut">
                             <span class="menu-icon" aria-hidden="true">⚠</span>
                             <span>Alertas de stock</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#">
+                        <a href="reportes.html">
                             <span class="menu-icon" aria-hidden="true">▥</span>
                             <span>Reportes</span>
                         </a>
@@ -75,11 +81,11 @@
                 </div>
                 <div class="topbar-user">
                     <div class="user-info">
-                        <p>Casa Mango</p>
-                        <span>Gestión de inventario</span>
+                        <p id="user-name"></p>
+                        <span id="user-role"></span>
                     </div>
                     <div class="logout-container">
-                        <a href="../index.html">Cerrar sesión</a>
+                        <a href="index.html">Cerrar sesión</a>
                     </div>
                 </div>
             </header>
@@ -178,6 +184,7 @@
         </div>
     </div>
 
+    <script src="JS/api.js" defer></script>
     <script src="JS/productos.js" defer></script>
 </body>
 

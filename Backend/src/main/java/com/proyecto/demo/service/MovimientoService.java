@@ -1,6 +1,7 @@
 package com.proyecto.demo.service;
 
 import com.proyecto.demo.dto.EntradaRequest;
+import com.proyecto.demo.dto.MovimientoHistorial;
 import com.proyecto.demo.dto.MovimientoResponse;
 import com.proyecto.demo.dto.SalidaRequest;
 import com.proyecto.demo.model.Entrada;
@@ -11,7 +12,10 @@ import com.proyecto.demo.repository.EntradaRepository;
 import com.proyecto.demo.repository.ProductoRepository;
 import com.proyecto.demo.repository.SalidaRepository;
 import com.proyecto.demo.repository.UsuarioRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,6 +24,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MovimientoService {
+
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final ProductoRepository productoRepository;
     private final UsuarioRepository usuarioRepository;
@@ -36,9 +42,24 @@ public class MovimientoService {
         this.salidaRepository = salidaRepository;
     }
 
+    @Transactional(readOnly = true)
+    public List<MovimientoHistorial> listarEntradas() {
+        return entradaRepository.listarHistorial();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MovimientoHistorial> listarSalidas() {
+        return salidaRepository.listarHistorial();
+    }
+
     @Transactional
-    public MovimientoResponse registrarEntrada(EntradaRequest request) {
-        validarUsuario(request.usuarioId());
+    public MovimientoResponse registrarEntrada(EntradaRequest request, String nombreUsuario) {
+        // El responsable es siempre quien inició sesión.
+        Usuario usuario = obtenerUsuario(nombreUsuario);
+
+        // La fecha es del producto, no del lote: hay que cambiarla antes de recibir unidades nuevas.
+        rechazarSiVencido(request.productoId(),
+                "Actualiza la fecha de vencimiento antes de registrar la entrada.");
 
         int filasActualizadas = productoRepository.incrementarStock(
                 request.productoId(), request.cantidad());
@@ -47,19 +68,23 @@ public class MovimientoService {
         }
 
         Producto producto = obtenerProducto(request.productoId());
-        Usuario usuario = obtenerUsuario(request.usuarioId());
         LocalDateTime fecha = LocalDateTime.now();
         Entrada entrada = entradaRepository.save(
                 new Entrada(fecha, request.cantidad(), producto, usuario));
 
         return new MovimientoResponse(
                 entrada.getId(), fecha, producto.getId(), producto.getNombre(),
-                request.cantidad(), "ENTRADA", usuario.getCedula(), usuario.getNombre(), producto.getStock());
+                request.cantidad(), "ENTRADA", usuario.getNombre(), producto.getStock());
     }
 
     @Transactional
-    public MovimientoResponse registrarSalida(SalidaRequest request) {
-        validarUsuario(request.usuarioId());
+    public MovimientoResponse registrarSalida(SalidaRequest request, String nombreUsuario) {
+        Usuario usuario = obtenerUsuario(nombreUsuario);
+
+        String tipo = request.tipo().toUpperCase(Locale.ROOT);
+        if ("VENTA".equals(tipo)) {
+            rechazarSiVencido(request.productoId(), "No se puede vender, solo retirar: elige otro motivo de salida.");
+        }
 
         int filasActualizadas = productoRepository.descontarStockSiDisponible(
                 request.productoId(), request.cantidad());
@@ -73,21 +98,21 @@ public class MovimientoService {
         }
 
         Producto producto = obtenerProducto(request.productoId());
-        Usuario usuario = obtenerUsuario(request.usuarioId());
-        String tipo = request.tipo().toUpperCase(Locale.ROOT);
         LocalDateTime fecha = LocalDateTime.now();
         Salida salida = salidaRepository.save(
                 new Salida(fecha, request.cantidad(), tipo, producto, usuario));
 
         return new MovimientoResponse(
                 salida.getId(), fecha, producto.getId(), producto.getNombre(),
-                request.cantidad(), tipo, usuario.getCedula(), usuario.getNombre(), producto.getStock());
+                request.cantidad(), tipo, usuario.getNombre(), producto.getStock());
     }
 
-    private void validarUsuario(String usuarioId) {
-        if (!usuarioRepository.existsById(usuarioId)) {
+    private void rechazarSiVencido(Integer productoId, String indicacion) {
+        LocalDate vencimiento = obtenerProducto(productoId).getFechaVencimiento();
+        if (vencimiento != null && vencimiento.isBefore(LocalDate.now())) {
             throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "No existe el usuario responsable indicado.");
+                    HttpStatus.CONFLICT,
+                    "El producto venció el " + vencimiento.format(FORMATO_FECHA) + ". " + indicacion);
         }
     }
 
@@ -97,9 +122,9 @@ public class MovimientoService {
                         HttpStatus.NOT_FOUND, "No existe el producto indicado."));
     }
 
-    private Usuario obtenerUsuario(String usuarioId) {
-        return usuarioRepository.findById(usuarioId)
+    private Usuario obtenerUsuario(String nombreUsuario) {
+        return usuarioRepository.findByUsuario(nombreUsuario)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "No existe el usuario responsable indicado."));
+                        HttpStatus.UNAUTHORIZED, "Tu usuario ya no existe. Inicia sesión de nuevo."));
     }
 }
