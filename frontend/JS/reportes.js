@@ -186,6 +186,8 @@ function normalizeMovement(movement, type) {
 
         productId: movement.productoId,
 
+        category: movement.categoria ?? "Sin categoría",
+
         productName: movement.productName ?? movement.producto ?? "",
 
         productCode: movement.productCode ?? movement.codigo ?? "",
@@ -243,11 +245,11 @@ function loadCategories() {
 
         ...new Set(
 
-            products.map(product => {
-
-                return normalizeProduct(product).category;
-
-            })
+            [
+                ...products.map(product => normalizeProduct(product).category),
+                // Incluye las de productos ya eliminados que tienen movimientos.
+                ...[...entries, ...exits].map(movement => movement.categoria)
+            ].filter(Boolean)
 
         )
 
@@ -341,13 +343,13 @@ function getCategoryData(movements, selectedCategory) {
     const categories = new Map();
 
 
-    filteredProducts.forEach(product => {
+    function getCategory(name) {
 
-        if (!categories.has(product.category)) {
+        if (!categories.has(name)) {
 
-            categories.set(product.category, {
+            categories.set(name, {
 
-                name: product.category,
+                name,
 
                 products: 0,
 
@@ -365,8 +367,14 @@ function getCategoryData(movements, selectedCategory) {
 
         }
 
+        return categories.get(name);
 
-        const category = categories.get(product.category);
+    }
+
+
+    filteredProducts.forEach(product => {
+
+        const category = getCategory(product.category);
 
         category.products++;
 
@@ -385,31 +393,7 @@ function getCategoryData(movements, selectedCategory) {
 
     movements.forEach(movement => {
 
-        const product = filteredProducts.find(product => {
-
-            return (
-
-                product.id !== undefined &&
-
-                String(product.id) === String(movement.productId)
-
-            ) || (
-
-                product.code &&
-
-                product.code === movement.productCode
-
-            );
-
-        });
-
-
-        if (!product) return;
-
-
-        const category = categories.get(product.category);
-
-        if (!category) return;
+        const category = getCategory(movement.category);
 
 
         if (movement.type === "entry") {
@@ -790,18 +774,10 @@ function generateReport() {
     }
 
 
-    const categoryProducts = new Set(
-        products
-            .map(normalizeProduct)
-            .filter(product => {
-                return selectedCategory === "all" ||
-                    product.category === selectedCategory;
-            })
-            .map(product => product.id)
-    );
-
     const movements = getPeriodMovements(from, to).filter(movement => {
-        return categoryProducts.has(movement.productId);
+
+        return selectedCategory === "all" ||
+            movement.category === selectedCategory;
     });
 
     // Movimientos que corresponden al tipo de reporte elegido.

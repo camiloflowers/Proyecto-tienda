@@ -54,7 +54,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#stock-alerts" id="low-stock-shortcut">
+                        <a href="alertas.html">
                             <span class="menu-icon" aria-hidden="true">⚠</span>
                             <span>Alertas de stock</span>
                         </a>
@@ -94,12 +94,23 @@
                 <section class="dashboard-heading">
                     <div class="heading-info">
                         <h1>Catálogo de productos</h1>
-                        <p>Consulta existencias, precios y estado de tu inventario.</p>
+                        <p>Agrega, edita y consulta los productos de tu inventario.</p>
                     </div>
+                    <div class="products-heading-actions">
                     <div class="products-total" aria-live="polite">
                         <span id="products-count">—</span>
                         <span id="products-count-label">productos</span>
                     </div>
+                        <button class="new-product-button" id="new-product" type="button">+ Nuevo producto</button>
+                    </div>
+                </section>
+
+                <section id="notification-area" role="status" aria-live="polite" hidden>
+                    <div class="notification-message">
+                        <h3 id="notification-title"></h3>
+                        <p id="notification-description"></p>
+                    </div>
+                    <button type="button" class="notification-close" id="notification-close" aria-label="Cerrar aviso">×</button>
                 </section>
 
                 <section class="products-filter-panel" aria-label="Filtros de productos">
@@ -117,17 +128,23 @@
                             </select>
                         </div>
 
+                        <div class="filter-checks">
                         <label class="low-stock-filter" for="low-stock-filter">
                             <input id="low-stock-filter" type="checkbox">
                             <span>Solo stock bajo</span>
                         </label>
+                        <label class="low-stock-filter" for="deleted-filter">
+                            <input id="deleted-filter" type="checkbox">
+                            <span>Ver eliminados</span>
+                        </label>
+                        </div>
 
                         <div class="filter-actions">
                             <button class="filter-button" type="submit">Buscar</button>
                             <button class="clear-filter-button" id="clear-filters" type="button">Limpiar</button>
                         </div>
                     </form>
-                    <p class="filter-hint" id="filter-hint">Puedes buscar por nombre, filtrar por categoría o ver solo el stock bajo.</p>
+                    <p class="filter-hint" id="filter-hint">Los resultados cambian mientras escribes. También puedes filtrar por categoría o ver solo el stock bajo.</p>
                 </section>
 
                 <section class="movements-section products-section" aria-labelledby="products-table-title">
@@ -155,6 +172,7 @@
                                     <th scope="col">Stock</th>
                                     <th scope="col">Estado</th>
                                     <th scope="col">Vencimiento</th>
+                                    <th scope="col">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="products-list"></tbody>
@@ -183,6 +201,88 @@
             </footer>
         </div>
     </div>
+
+    <!-- FORMULARIO DE PRODUCTO: sirve para agregar y para editar -->
+    <dialog class="product-modal" id="product-dialog" aria-labelledby="product-dialog-title">
+        <div class="product-modal-header">
+            <div>
+                <h2 id="product-dialog-title">Nuevo producto</h2>
+                <p>Los campos con * son obligatorios.</p>
+            </div>
+            <button type="button" class="modal-close-button" id="product-dialog-close" aria-label="Cerrar">×</button>
+        </div>
+
+        <form id="product-form">
+            <div class="product-form-group">
+                <label for="product-name">Nombre *</label>
+                <input id="product-name" type="text" maxlength="50" autocomplete="off" required>
+            </div>
+
+            <div class="product-form-row">
+                <div class="product-form-group">
+                    <label for="product-code">Código *</label>
+                    <input id="product-code" type="text" maxlength="20" placeholder="Ej. GAS001" autocomplete="off" required>
+                </div>
+                <div class="product-form-group">
+                    <label for="product-category">Categoría *</label>
+                    <select id="product-category" required>
+                        <option value="">Seleccionar categoría</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="product-form-row">
+                <div class="product-form-group">
+                    <label for="product-price">Precio de venta (COP) *</label>
+                    <input id="product-price" type="number" min="0" max="9999999999.99" step="0.01" required>
+                </div>
+                <div class="product-form-group">
+                    <label for="product-expiry">Fecha de vencimiento</label>
+                    <input id="product-expiry" type="date">
+                    <small id="product-expiry-hint">Déjala vacía si no vence.</small>
+                </div>
+            </div>
+
+            <div class="product-form-row">
+                <div class="product-form-group">
+                    <label for="product-stock" id="product-stock-label">Stock inicial</label>
+                    <input id="product-stock" type="number" min="0" max="999999999" step="1" required>
+                    <small id="product-stock-hint"></small>
+                </div>
+                <div class="product-form-group">
+                    <label for="product-minimum">Stock mínimo *</label>
+                    <input id="product-minimum" type="number" min="0" max="999999999" step="1" required>
+                    <small>Genera una alerta al llegar a esta cantidad.</small>
+                </div>
+            </div>
+
+            <p class="product-form-error" id="product-form-error" role="alert" hidden></p>
+
+            <div class="product-modal-actions">
+                <button type="button" class="cancel-product-button" id="product-cancel">Cancelar</button>
+                <button type="submit" class="save-product-button" id="product-save">Guardar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- CONFIRMAR ELIMINACIÓN -->
+    <dialog class="product-modal delete-modal" id="delete-dialog" aria-labelledby="delete-dialog-title">
+        <div class="product-modal-header">
+            <div>
+                <h2 id="delete-dialog-title">Eliminar producto</h2>
+                <p id="delete-description"></p>
+            </div>
+        </div>
+        <div class="delete-modal-body">
+            <p class="product-form-error" id="delete-stock-warning" hidden></p>
+            <p>Su historial se conserva y puedes restaurarlo desde «Ver eliminados».</p>
+            <p class="product-form-error" id="delete-error" role="alert" hidden></p>
+            <div class="product-modal-actions">
+                <button type="button" class="cancel-product-button" id="delete-cancel">Cancelar</button>
+                <button type="button" class="delete-product-button" id="delete-confirm">Eliminar</button>
+            </div>
+        </div>
+    </dialog>
 
     <script src="JS/api.js" defer></script>
     <script src="JS/productos.js" defer></script>

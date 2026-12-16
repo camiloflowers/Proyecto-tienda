@@ -1023,3 +1023,124 @@
     }
 
 }
+
+
+/* =========================================
+   AGREGAR, EDITAR Y ELIMINAR
+   ========================================= */
+
+/* Solo cambia display al abrirse: un <dialog> cerrado debe seguir oculto */
+dialog.product-modal {
+    margin: auto;
+    padding: 0;
+    border: none;
+    color: inherit;
+}
+
+dialog.product-modal::backdrop {
+    background: rgba(20, 38, 30, 0.55);
+}
+
+dialog.delete-modal {
+    max-width: 440px;
+}
+
+.product-modal-header h2,
+.product-modal-header p,
+.delete-modal-body p,
+.notification-message h3,
+.notification-message p {
+    margin-top: 0;
+}
+
+.product-modal-header p,
+.notification-message p {
+    margin-bottom: 0;
+}
+
+.delete-modal-body {
+    padding: 18px 22px 22px;
+    color: #526159;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.product-form-group small {
+    color: #84918b;
+    font-size: 10px;
+}
+
+.product-form-group small.expiry-warning {
+    color: #a63b3b;
+}
+
+.product-form-group input:disabled {
+    background: #f4f7f5;
+    color: #84918b;
+}
+
+.product-form-error {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid #f1d4d4;
+    border-radius: 7px;
+    background: #fceeee;
+    color: #9c2f2f;
+    font-size: 12px;
+}
+
+.delete-product-button {
+    border: 1px solid #a83232;
+    background: #a83232;
+    color: #ffffff;
+}
+
+.delete-product-button:hover {
+    background: #8c2727;
+}
+
+.product-modal-actions button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.remove-product-button {
+    margin-left: 8px;
+    border: none;
+    background: transparent;
+    color: #a83232;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.remove-product-button:hover {
+    text-decoration: underline;
+}
+
+.filter-checks {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.filter-checks .low-stock-filter {
+    min-height: 20px;
+}
+
+/* Las acciones quedan a la vista aunque la tabla se desplace */
+.products-table th:last-child,
+.products-table td:last-child {
+    position: sticky;
+    right: 0;
+    background: #ffffff;
+    text-align: center;
+}
+
+.products-table th:last-child {
+    background: #f5f8f6;
+}
+
+.delete-modal-body > p {
+    margin-bottom: 12px;
+}

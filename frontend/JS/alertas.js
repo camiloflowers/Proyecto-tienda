@@ -10,8 +10,11 @@
 
 const ALERTS_PER_PAGE = 6;
 
-// Productos que posteriormente se cargarán desde Flask/PostgreSQL.
+// Productos cargados desde Spring Boot (JS/api.js).
 let products = [];
+
+// Mensaje mientras no hay datos cargados.
+let loadMessage = "Cargando alertas…";
 
 let currentPage = 1;
 
@@ -47,6 +50,19 @@ const notificationClose = document.getElementById("alerts-notification-close");
    NORMALIZAR DATOS
    ========================================= */
 
+function getToday() {
+
+    const date = new Date();
+
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${date.getFullYear()}-${month}-${day}`;
+
+}
+
+
 function normalizeProduct(product) {
 
     return {
@@ -57,12 +73,17 @@ function normalizeProduct(product) {
 
         code: product.code ?? product.codigo ?? "",
 
-        category: product.category ?? product.categoria ?? "Sin categoría",
+        category: product.category ?? product.categoria?.nombre ?? "Sin categoría",
+
+        // Vence el día indicado: se considera vencido desde el día siguiente.
+        expired: product.expired ??
+            Boolean(product.fechaVencimiento && product.fechaVencimiento < getToday()),
 
         stock: Number(product.stock ?? product.stock_actual ?? 0),
 
         minimumStock: Number(
             product.minimumStock ??
+            product.stockMin ??
             product.minStock ??
             product.stock_minimo ??
             product.minimum_stock ??
@@ -85,7 +106,7 @@ function getAlerts() {
         .filter(product => {
 
             return product.stock <= 0 ||
-                product.stock < product.minimumStock;
+                product.stock <= product.minimumStock;
 
         })
         .map(product => {
@@ -166,7 +187,7 @@ function updateNotification() {
 
 
     notificationDescription.textContent =
-        `${outProducts.length} productos están agotados y ${lowProducts.length} tienen existencias por debajo de su stock mínimo.`;
+        `${outProducts.length} productos están agotados y ${lowProducts.length} tienen existencias iguales o menores a su stock mínimo.`;
 
 
     notificationArea.hidden = false;
@@ -466,7 +487,13 @@ function renderAlerts() {
         let description = "Todos los productos tienen existencias suficientes.";
 
 
-        if (products.length === 0) {
+        if (loadMessage) {
+
+            message = loadMessage;
+
+            description = "";
+
+        } else if (products.length === 0) {
 
             message = "Todavía no hay productos registrados.";
 
@@ -526,6 +553,10 @@ function renderAlerts() {
                                 ${escapeHTML(product.code)}
                             </span>
 
+                            ${product.expired
+                                ? `<span class="expired-note">Vencido: retira las unidades y <a href="productos.html?editar=${encodeURIComponent(product.id)}">cambia la fecha</a> antes de reponer</span>`
+                                : ""}
+
                         </div>
 
                     </td>
@@ -565,7 +596,7 @@ function renderAlerts() {
                     <td>
 
                         <a
-                            href="entrada.html"
+                            href="entrada.html?producto=${encodeURIComponent(product.id)}"
                             class="register-entry-link">
 
                             Registrar entrada
@@ -853,22 +884,6 @@ exportAlertsButton.addEventListener("click", () => {
    ACTUALIZAR DATOS DE PRODUCTOS
    ========================================= */
 
-/*
-   Esta función permitirá recibir los productos
-   del backend cuando conectemos Flask.
-
-   Formato esperado:
-
-   {
-       id: 1,
-       name: "Arroz 1 kg",
-       code: "ABA-001",
-       category: "Abarrotes",
-       stock: 86,
-       minimumStock: 20
-   }
-*/
-
 function setAlertProducts(newProducts) {
 
     if (!Array.isArray(newProducts)) {
@@ -897,13 +912,32 @@ function setAlertProducts(newProducts) {
    INICIALIZAR PANTALLA
    ========================================= */
 
-function initializeAlerts() {
-
-    loadCategories();
-
-    updateStatistics();
+async function initializeAlerts() {
 
     renderAlerts();
+
+    try {
+
+        const data = await getJSON("productos");
+
+        loadMessage = null;
+
+        setAlertProducts(data);
+
+    } catch (error) {
+
+        loadMessage = "No se pudieron cargar las alertas.";
+
+        renderAlerts();
+
+        showNotification(
+            "No se pudo consultar el inventario",
+            "Confirma que Spring Boot esté activo en localhost:8080 y vuelve a cargar la página."
+        );
+
+        console.error("Error al cargar las alertas:", error);
+
+    }
 
 }
 

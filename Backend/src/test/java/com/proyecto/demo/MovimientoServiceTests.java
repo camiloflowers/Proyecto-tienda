@@ -14,6 +14,7 @@ import com.proyecto.demo.dto.SalidaRequest;
 import com.proyecto.demo.model.Entrada;
 import com.proyecto.demo.model.Producto;
 import com.proyecto.demo.model.Salida;
+import com.proyecto.demo.model.Status;
 import com.proyecto.demo.model.Usuario;
 import com.proyecto.demo.repository.EntradaRepository;
 import com.proyecto.demo.repository.ProductoRepository;
@@ -63,6 +64,20 @@ class MovimientoServiceTests {
         assertEquals(HttpStatus.CONFLICT, entrada.getStatusCode());
         verify(productos, never()).descontarStockSiDisponible(anyInt(), anyInt());
         verify(productos, never()).incrementarStock(anyInt(), anyInt());
+    }
+
+    @Test
+    void productoEliminadoNoAdmiteMovimientos() {
+        Status inactivo = mock(Status.class);
+        when(inactivo.getDescripcion()).thenReturn("INACTIVO");
+        producto.setStatus(inactivo);
+
+        assertThrows(ResponseStatusException.class,
+                () -> service.registrarSalida(new SalidaRequest(1, 2, "RETIRO"), "ana"));
+        assertThrows(ResponseStatusException.class,
+                () -> service.registrarEntrada(new EntradaRequest(1, 2), "ana"));
+        verify(salidas, never()).save(any(Salida.class));
+        verify(entradas, never()).save(any(Entrada.class));
     }
 
     @Test

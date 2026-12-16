@@ -386,20 +386,6 @@ clearSaleButton.addEventListener("click", clearForm);
 
 /* MENSAJE DE ERROR DEL SERVIDOR */
 
-async function readError(response) {
-
-    const fallback = `No se pudo registrar el movimiento (HTTP ${response.status}).`;
-
-    try {
-        const body = await response.json();
-        return body.detail || body.message || body.title || fallback;
-    } catch {
-        return fallback;
-    }
-
-}
-
-
 let isSubmitting = false;
 
 salesForm.addEventListener("submit", async event => {

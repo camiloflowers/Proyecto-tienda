@@ -1,14 +1,24 @@
 package com.proyecto.demo.service;
 
+import com.proyecto.demo.dto.EntradaRequest;
+import com.proyecto.demo.dto.ProductoRequest;
 import com.proyecto.demo.model.Categoria;
 import com.proyecto.demo.model.Producto;
 import com.proyecto.demo.model.Status;
 import com.proyecto.demo.repository.CategoriaRepository;
 import com.proyecto.demo.repository.ProductoRepository;
 import com.proyecto.demo.repository.StatusRepository;
+import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProductoService {
@@ -16,18 +26,29 @@ public class ProductoService {
     private final ProductoRepository repository;
     private final CategoriaRepository categoriaRepository;
     private final StatusRepository statusRepository;
+    private final MovimientoService movimientoService;
+    private final EntityManager entityManager;
 
-    // Spring entrega los tres repository solo (inyección de dependencias)
+    // Spring entrega las dependencias solo (inyección de dependencias)
     public ProductoService(ProductoRepository repository,
                            CategoriaRepository categoriaRepository,
-                           StatusRepository statusRepository) {
+                           StatusRepository statusRepository,
+                           MovimientoService movimientoService,
+                           EntityManager entityManager) {
         this.repository = repository;
         this.categoriaRepository = categoriaRepository;
         this.statusRepository = statusRepository;
+        this.movimientoService = movimientoService;
+        this.entityManager = entityManager;
     }
 
+    // Las listas solo incluyen productos vigentes; los eliminados se piden aparte.
     public List<Producto> listar() {
-        return repository.findAll();
+        return repository.findByStatusDescripcionNotOrderById(Producto.INACTIVO);
+    }
+
+    public List<Producto> listarEliminados() {
+        return repository.findByStatusDescripcionOrderById(Producto.INACTIVO);
     }
 
     public Optional<Producto> buscarPorId(Integer id) {
@@ -35,75 +56,116 @@ public class ProductoService {
     }
 
     public List<Producto> buscarPorNombre(String texto) {
-        return repository.findByNombreContainingIgnoreCase(texto);
+        return repository.findByNombreContainingIgnoreCaseAndStatusDescripcionNotOrderById(
+                texto, Producto.INACTIVO);
     }
 
     public List<Producto> listarPorCategoria(Integer idCategoria) {
-        return repository.findByCategoriaId(idCategoria);
+        return repository.findByCategoriaIdAndStatusDescripcionNotOrderById(
+                idCategoria, Producto.INACTIVO);
     }
 
     public List<Producto> stockBajo() {
         return repository.findStockBajo();
     }
 
-    public Producto crear(Producto producto) {
-        producto.setId(null); // así siempre se crea uno nuevo
+    @Transactional
+    public Producto crear(ProductoRequest datos, String nombreUsuario) {
+        Producto producto = new Producto();
+        // Nace sin unidades: las iniciales se suman como una entrada y quedan en el historial.
+        producto.setStock(0);
+        Producto guardado = guardar(producto, datos);
 
-        if (repository.existsByCodigo(producto.getCodigo())) {
-            throw new IllegalArgumentException("Ya existe un producto con ese código");
+        if (datos.stock() != null && datos.stock() > 0) {
+            movimientoService.registrarEntrada(
+                    new EntradaRequest(guardado.getId(), datos.stock()), nombreUsuario);
         }
-        producto.setCategoria(buscarCategoria(producto));
-
-        // El estado lo decide el trigger de la base según el stock
-        producto.setStatus(null);
-
-        Producto guardado = repository.save(producto);
-        // Se vuelve a leer para devolver el estado que dejó el trigger
-        return repository.findById(guardado.getId()).orElse(guardado);
+        return obtener(guardado.getId());
     }
 
-    public Optional<Producto> actualizar(Integer id, Producto datos) {
-        return repository.findById(id).map(existente -> {
-            if (!existente.getCodigo().equals(datos.getCodigo())
-                    && repository.existsByCodigo(datos.getCodigo())) {
-                throw new IllegalArgumentException("Ya existe un producto con ese código");
-            }
-            existente.setNombre(datos.getNombre());
-            existente.setCodigo(datos.getCodigo());
-            existente.setPrecio(datos.getPrecio());
-            existente.setStockMin(datos.getStockMin());
-            existente.setFechaVencimiento(datos.getFechaVencimiento());
-            existente.setCategoria(buscarCategoria(datos));
-            // El stock NO se copia: solo cambia con entradas y salidas
-            return repository.save(existente);
-        });
+    @Transactional
+    public Producto actualizar(Integer id, ProductoRequest datos) {
+        Producto producto = obtener(id);
+        if (producto.estaInactivo()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "El producto está eliminado. Restáuralo antes de editarlo.");
+        }
+        return guardar(producto, datos);
     }
 
-    // "Eliminar" = borrado lógico: el producto pasa a INACTIVO
-    public Optional<Producto> desactivar(Integer id) {
-        return cambiarEstado(id, "INACTIVO");
+    // "Eliminar" = borrado lógico: el producto pasa a INACTIVO y conserva su historial.
+    @Transactional
+    public void eliminar(Integer id) {
+        cambiarEstado(id, Producto.INACTIVO);
     }
 
-    // Reactivar: el trigger lo deja DISPONIBLE o AGOTADO según su stock
-    public Optional<Producto> activar(Integer id) {
-        return cambiarEstado(id, "DISPONIBLE")
-                .flatMap(p -> repository.findById(p.getId()));
+    // El trigger lo deja DISPONIBLE o AGOTADO según su stock.
+    @Transactional
+    public Producto restaurar(Integer id) {
+        Producto producto = obtener(id);
+        return producto.estaInactivo() ? cambiarEstado(id, "DISPONIBLE") : producto;
     }
 
-    private Optional<Producto> cambiarEstado(Integer id, String nombreEstado) {
+    private Producto guardar(Producto producto, ProductoRequest datos) {
+        String codigo = datos.codigo().trim().toUpperCase(Locale.ROOT);
+        rechazarCodigoRepetido(codigo, producto.getId());
+
+        Categoria categoria = categoriaRepository.findById(datos.categoriaId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "La categoría indicada no existe."));
+
+        // Un producto ya vencido se puede editar mientras no se le ponga otra fecha pasada.
+        LocalDate vencimiento = datos.fechaVencimiento();
+        if (vencimiento != null && vencimiento.isBefore(LocalDate.now())
+                && !Objects.equals(vencimiento, producto.getFechaVencimiento())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "La fecha de vencimiento no puede ser anterior a hoy.");
+        }
+
+        producto.setNombre(datos.nombre().trim());
+        producto.setCodigo(codigo);
+        producto.setPrecio(datos.precio());
+        producto.setStockMin(datos.stockMin());
+        producto.setFechaVencimiento(vencimiento);
+        producto.setCategoria(categoria);
+
+        try {
+            return guardarYReleer(producto);
+        } catch (DataIntegrityViolationException e) {
+            // Otra persona registró el mismo código al mismo tiempo.
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Ya existe un producto con el código " + codigo + ".", e);
+        }
+    }
+
+    private void rechazarCodigoRepetido(String codigo, Integer idPropio) {
+        repository.findFirstByCodigoIgnoreCase(codigo)
+                .filter(otro -> !otro.getId().equals(idPropio))
+                .ifPresent(otro -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "El código " + codigo + " ya lo usa " + otro.getNombre()
+                            + (otro.estaInactivo() ? ", que está eliminado. Puedes restaurarlo." : "."));
+                });
+    }
+
+    private Producto cambiarEstado(Integer id, String nombreEstado) {
         Status estado = statusRepository.findByDescripcion(nombreEstado)
                 .orElseThrow(() -> new IllegalStateException("No existe el estado " + nombreEstado));
-        return repository.findById(id).map(p -> {
-            p.setStatus(estado);
-            return repository.save(p);
-        });
+        Producto producto = obtener(id);
+        producto.setStatus(estado);
+        return guardarYReleer(producto);
     }
 
-    private Categoria buscarCategoria(Producto p) {
-        if (p.getCategoria() == null || p.getCategoria().getId() == null) {
-            throw new IllegalArgumentException("La categoría es obligatoria");
-        }
-        return categoriaRepository.findById(p.getCategoria().getId())
-                .orElseThrow(() -> new IllegalArgumentException("La categoría indicada no existe"));
+    // Se vuelve a leer porque el estado definitivo lo decide el trigger de la base.
+    private Producto guardarYReleer(Producto producto) {
+        Producto guardado = repository.saveAndFlush(producto);
+        entityManager.refresh(guardado);
+        return guardado;
+    }
+
+    private Producto obtener(Integer id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No existe el producto indicado."));
     }
 }

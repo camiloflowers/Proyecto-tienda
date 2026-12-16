@@ -84,7 +84,7 @@ public class SeguridadConfig {
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOrigins(List.of(
                 "http://localhost:5500", "http://127.0.0.1:5500", "http://localhost:3000"));
-        cors.setAllowedMethods(List.of("GET", "POST", "DELETE"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
         cors.setAllowedHeaders(List.of("Accept", "Content-Type"));
         cors.setAllowCredentials(true);
 

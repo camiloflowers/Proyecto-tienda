@@ -2,6 +2,7 @@ package com.proyecto.demo.repository;
 
 import com.proyecto.demo.model.Producto;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -10,14 +11,20 @@ import org.springframework.data.repository.query.Param;
 public interface ProductoRepository extends JpaRepository<Producto, Integer> {
 
     // Spring genera la consulta solo por el nombre del método
-    List<Producto> findByNombreContainingIgnoreCase(String nombre);
+    List<Producto> findByStatusDescripcionNotOrderById(String estado);
 
-    List<Producto> findByCategoriaId(Integer idCategoria);
+    List<Producto> findByStatusDescripcionOrderById(String estado);
 
-    boolean existsByCodigo(String codigo);
+    List<Producto> findByNombreContainingIgnoreCaseAndStatusDescripcionNotOrderById(
+            String nombre, String estado);
+
+    List<Producto> findByCategoriaIdAndStatusDescripcionNotOrderById(
+            Integer idCategoria, String estado);
+
+    Optional<Producto> findFirstByCodigoIgnoreCase(String codigo);
 
     // Productos por debajo del stock mínimo (alerta de reposición)
-    @Query("select p from Producto p where p.stock <= p.stockMin")
+    @Query("select p from Producto p where p.stock <= p.stockMin and p.status.descripcion <> 'INACTIVO' order by p.id")
     List<Producto> findStockBajo();
 
     // Una sola operación SQL modifica el stock y evita sobreventas concurrentes.

@@ -41,6 +41,11 @@ Todas exigen haber iniciado sesión, excepto `POST /api/sesion`.
 - `GET http://localhost:8080/api/productos?nombre=leche` — busca por nombre.
 - `GET http://localhost:8080/api/productos?categoriaId=4` — filtra por categoría.
 - `GET http://localhost:8080/api/productos?stockBajo=true` — productos por debajo del stock mínimo.
+- `GET http://localhost:8080/api/productos?eliminados=true` — productos eliminados. Las demás listas no los incluyen.
+- `POST http://localhost:8080/api/productos` — agrega un producto. El stock inicial se registra como una entrada.
+- `PUT http://localhost:8080/api/productos/1` — edita un producto. El stock solo cambia con entradas y salidas.
+- `DELETE http://localhost:8080/api/productos/1` — elimina un producto: queda `INACTIVO` y conserva su historial.
+- `POST http://localhost:8080/api/productos/1/restaurar` — restaura un producto eliminado.
 - `GET http://localhost:8080/api/categorias` — lista categorías.
 - `GET http://localhost:8080/api/entradas` — historial de entradas, de la más reciente a la más antigua.
 - `GET http://localhost:8080/api/salidas` — historial de salidas, de la más reciente a la más antigua.

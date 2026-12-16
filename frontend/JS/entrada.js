@@ -332,7 +332,9 @@ async function loadProducts(selectedId = "") {
         `).join("")}
     `;
 
-    entryProduct.value = String(selectedId);
+    const isListed = products.some(product => String(product.id) === String(selectedId));
+
+    entryProduct.value = isListed ? String(selectedId) : "";
 
     entryProduct.disabled = products.length === 0;
 
@@ -383,20 +385,6 @@ entryForm.addEventListener("reset", () => {
 
 
 /* MENSAJE DE ERROR DEL SERVIDOR */
-
-async function readError(response) {
-
-    const fallback = `No se pudo registrar el movimiento (HTTP ${response.status}).`;
-
-    try {
-        const body = await response.json();
-        return body.detail || body.message || body.title || fallback;
-    } catch {
-        return fallback;
-    }
-
-}
-
 
 /* REGISTRAR ENTRADA */
 
@@ -487,7 +475,15 @@ async function initializeEntries() {
 
     renderEntries();
 
-    const [productsLoaded] = await Promise.all([loadProducts(), loadEntries()]);
+    // Producto elegido desde Alertas de stock
+    const selectedId = new URLSearchParams(window.location.search).get("producto") ?? "";
+
+    const [productsLoaded] = await Promise.all([loadProducts(selectedId), loadEntries()]);
+
+    if (entryProduct.value) {
+        entryProduct.scrollIntoView({ block: "center" });
+        entryQuantity.focus({ preventScroll: true });
+    }
 
     if (!productsLoaded) {
 

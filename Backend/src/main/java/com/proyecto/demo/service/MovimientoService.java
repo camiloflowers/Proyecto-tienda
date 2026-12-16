@@ -57,6 +57,7 @@ public class MovimientoService {
         // El responsable es siempre quien inició sesión.
         Usuario usuario = obtenerUsuario(nombreUsuario);
 
+        rechazarSiEliminado(request.productoId());
         // La fecha es del producto, no del lote: hay que cambiarla antes de recibir unidades nuevas.
         rechazarSiVencido(request.productoId(),
                 "Actualiza la fecha de vencimiento antes de registrar la entrada.");
@@ -81,6 +82,7 @@ public class MovimientoService {
     public MovimientoResponse registrarSalida(SalidaRequest request, String nombreUsuario) {
         Usuario usuario = obtenerUsuario(nombreUsuario);
 
+        rechazarSiEliminado(request.productoId());
         String tipo = request.tipo().toUpperCase(Locale.ROOT);
         if ("VENTA".equals(tipo)) {
             rechazarSiVencido(request.productoId(), "No se puede vender, solo retirar: elige otro motivo de salida.");
@@ -105,6 +107,13 @@ public class MovimientoService {
         return new MovimientoResponse(
                 salida.getId(), fecha, producto.getId(), producto.getNombre(),
                 request.cantidad(), tipo, usuario.getNombre(), producto.getStock());
+    }
+
+    private void rechazarSiEliminado(Integer productoId) {
+        if (obtenerProducto(productoId).estaInactivo()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "El producto está eliminado. Restáuralo para registrar movimientos.");
+        }
     }
 
     private void rechazarSiVencido(Integer productoId, String indicacion) {

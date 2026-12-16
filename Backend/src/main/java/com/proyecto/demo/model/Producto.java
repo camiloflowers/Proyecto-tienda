@@ -10,6 +10,9 @@ import org.hibernate.annotations.DynamicInsert;
 @DynamicInsert
 public class Producto {
 
+    // Estado de los productos eliminados
+    public static final String INACTIVO = "INACTIVO";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "pkidproduct")
@@ -116,5 +119,9 @@ public Status getStatus() {
 
 public void setStatus(Status status) {
     this.status = status;
+}
+
+public boolean estaInactivo() {
+    return status != null && INACTIVO.equals(status.getDescripcion());
 }
 }

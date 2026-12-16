@@ -9,6 +9,7 @@ public record MovimientoHistorial(
         Integer productoId,
         String producto,
         String codigo,
+        String categoria,
         Integer cantidad,
         String tipo,
         String responsable) {

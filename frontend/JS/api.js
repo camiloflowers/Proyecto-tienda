@@ -80,6 +80,29 @@ function getTypeLabel(movement) {
 }
 
 
+// Motivo del rechazo enviado por el servidor, listo para mostrarlo.
+async function readError(response) {
+
+    const fallback = `No se pudo completar la operación (HTTP ${response.status}).`;
+
+    try {
+
+        const body = await response.json();
+
+        if (body.detail === "Invalid request content.") return "Revisa los datos del formulario.";
+
+        return body.detail || body.message || body.title || fallback;
+
+    } catch {
+
+        return fallback;
+
+    }
+
+}
+
+
+
 /* =========================================
    SESIÓN DEL USUARIO
    ========================================= */
